@@ -1,7 +1,7 @@
 import { Skeleton } from 'skullet/react';
 import { ChapterRail } from './ChapterRail';
 import { ClampedNote } from './ClampedNote';
-import { DiffSample } from './DiffLoading';
+import { DiffSample } from './DiffSample';
 import { ReaderHeader } from './ReaderHeader';
 import { ReviewOverview } from './ReviewOverview';
 import { hrefOf } from '../lib/hashRoute';

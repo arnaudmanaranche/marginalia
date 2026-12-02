@@ -6,6 +6,7 @@ import type { Focus } from '../lib/tourFocus';
 import type { FixesState } from '../lib/useFixes';
 import { useMrDiff, usePushes, type DiffScope } from '../lib/useMrDiff';
 import { DiffPane } from './DiffPane';
+import { diffShapeId } from '../lib/diffSample';
 import { FixesPanel } from './FixesPanel';
 import { RepliesPanel } from './RepliesPanel';
 
@@ -58,7 +59,7 @@ export function ReplyBoard({ slug, iid, threads, open, replies, posted, fixes, l
         <RepliesPanel slug={slug} threads={ordered} replies={replies} posted={posted} fixes={fixes.fixes} onFixes={fixes.setFixes} locked={locked} reload={reload} selected={selected} onSelect={select} />
       </section>
       <div className="min-w-0 lg:h-full lg:overflow-y-auto lg:pr-1">
-        <DiffPane showAll={showFullDiff} state={diff} findings={[]} threads={threads} focus={focus} scope={scope} pushes={pushes} onFrom={setPicked} onReport={onReport} onSelectFinding={() => {}} onRetry={retry} />
+        <DiffPane showAll={showFullDiff} shapeId={diffShapeId(slug, '', scope)} state={diff} findings={[]} threads={threads} focus={focus} scope={scope} pushes={pushes} onFrom={setPicked} onReport={onReport} onSelectFinding={() => {}} onRetry={retry} />
       </div>
     </div>
   );
