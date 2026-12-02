@@ -4,7 +4,7 @@ import type { Finding, Pushes, Thread } from '../lib/api';
 import type { DiffState } from '../lib/useMrDiff';
 import { DiffFileView } from './DiffFileView';
 import type { Focus } from '../lib/tourFocus';
-import { DiffSkeleton } from './DiffSkeleton';
+import { DiffLoading } from './DiffLoading';
 import { Button } from './ui/Button';
 import type { DiffScope } from '../lib/useMrDiff';
 import { PushTimeline } from './PushTimeline';
@@ -22,7 +22,7 @@ export function DiffPane({ showAll, state, findings, focus, threads: allThreads,
     ? <p className="mb-3 text-xs text-fg-muted">The code as this earlier review saw it.</p>
     : pushes && pushes.pushes.length > 0 ? <PushTimeline pushes={pushes} from={scope.from} onFrom={onFrom} onReport={onReport} /> : null;
   if (state.status === 'idle') return null;
-  if (state.status === 'loading') return <>{toggle}<DiffSkeleton /></>;
+  if (state.status === 'loading') return <>{toggle}<DiffLoading /></>;
   if (state.status === 'error') {
     return (
       <>
