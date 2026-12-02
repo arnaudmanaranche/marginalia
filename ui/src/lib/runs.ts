@@ -59,3 +59,22 @@ export function runToFlag(runs: RunSummary[] | null, reviewedAt: string | undefi
   if (reviewedAt && ms(last.startedAt) < ms(reviewedAt)) return null;
   return last;
 }
+
+const OUTCOME: Record<RunSummary['outcome'], string> = { running: 'Running', reviewed: 'Finished', failed: 'Failed', skipped: 'Skipped' };
+const WHAT: Record<RunSummary['kind'], string> = { review: 'Review', triage: 'Replies', understand: 'Learning' };
+
+// When a run started, the way the history names it: "3 Dec, 10:42".
+export const runDay = (run: RunSummary) => new Date(run.startedAt).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+// One run as a line of the history: what it was, when, how it ended, how long, what it cost.
+export function runLabel(run: RunSummary, now: number): string {
+  const cost = run.cost ? ` · $${run.cost.usd.toFixed(2)}` : '';
+  return `${runDay(run)} · ${WHAT[run.kind]} · ${OUTCOME[run.outcome]} · ${runTime(run, now)}${cost}`;
+}
+
+// An earlier run, opened from the history: what it was, quietly, whatever way it ended. Only the
+// newest run raises an alarm.
+export function earlierRun(run: RunSummary, now: number): { tone: Tone; title: string; detail: string } {
+  const how = run.outcome === 'failed' ? `Failed after ${runTime(run, now)}` : run.outcome === 'skipped' ? 'Skipped' : `Took ${runTime(run, now)}`;
+  return { tone: 'neutral', title: `Earlier run, ${runDay(run)}`, detail: `${how}${run.cost ? ` · $${run.cost.usd.toFixed(2)}` : ''}.` };
+}
