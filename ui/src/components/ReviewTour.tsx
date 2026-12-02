@@ -11,6 +11,7 @@ import { useMrDiff, usePrefetchMrDiffs, usePushes, type DiffScope } from '../lib
 import { useThreads } from '../lib/useThreads';
 import type { Focus } from '../lib/tourFocus';
 import { DiffPane } from './DiffPane';
+import { diffShapeId } from '../lib/diffSample';
 import { StopChat } from './StopChat';
 import { SeverityBadge } from './ds/Severity';
 import { ChapterRail } from './ChapterRail';
@@ -123,7 +124,7 @@ export function ReviewTour({ stops, findings, post, diff: source, showFullDiff, 
     </section>
     {source && <SplitHandle width={width} onWidth={setWidth} container={grid} />}
     {source && <div ref={diffPane} className="min-w-0 lg:h-full lg:flex-1 lg:overflow-y-auto lg:pr-1">
-      <DiffPane showAll={showFullDiff} state={diff} findings={findings} threads={threads} focus={focus} scope={scope} pushes={pushes} onFrom={setPicked} onReport={onReport} onSelectFinding={(id) => select(id, 'diff')} onRetry={retryDiff} />
+      <DiffPane showAll={showFullDiff} shapeId={diffShapeId(source?.slug ?? null, stopId, scope)} state={diff} findings={findings} threads={threads} focus={focus} scope={scope} pushes={pushes} onFrom={setPicked} onReport={onReport} onSelectFinding={(id) => select(id, 'diff')} onRetry={retryDiff} />
     </div>}
     </div>
   );
