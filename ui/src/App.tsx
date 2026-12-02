@@ -125,7 +125,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
     <LazyMotion features={loadMotionFeatures} strict>
-      <Toaster position="bottom-right" theme={theme} richColors />
+      <Toaster position="bottom-right" theme={theme} />
       {/* The sidebar holds the screens (ADR 0012); `--nav-w` lets full-width overlays start after it. */}
       <div className="flex min-h-dvh" style={{ '--nav-w': collapsed ? '3.5rem' : '14rem' } as React.CSSProperties}>
       <div className="sticky top-0 hidden h-dvh shrink-0 md:block"><Sidebar {...nav} /></div>

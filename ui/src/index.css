@@ -274,3 +274,76 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
     background-color: color-mix(in srgb, var(--run) 14%, transparent);
   }
 }
+
+/* Toasts: the studio's surface and tokens, a status colour on the icon and a left edge only. The
+   text takes the full width and the action sits under it, so a long GitLab error stays readable. */
+[data-sonner-toaster] {
+  --width: 26rem;
+}
+[data-sonner-toast] {
+  --toast-accent: var(--idle);
+  align-items: flex-start !important;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0.875rem 1rem !important;
+  border: 1px solid var(--line-strong) !important;
+  border-left: 3px solid var(--toast-accent) !important;
+  border-radius: 0.625rem !important;
+  background: var(--surface) !important;
+  color: light-dark(var(--color-zinc-900), var(--color-zinc-100)) !important;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35) !important;
+}
+[data-sonner-toast][data-type='error'] {
+  --toast-accent: var(--fail);
+}
+[data-sonner-toast][data-type='success'] {
+  --toast-accent: var(--ok);
+}
+[data-sonner-toast][data-type='loading'] {
+  --toast-accent: var(--run);
+}
+[data-sonner-toast] [data-icon] {
+  margin: 0.125rem 0 0 !important;
+  color: var(--toast-accent);
+}
+[data-sonner-toast] [data-content] {
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 0.25rem;
+}
+[data-sonner-toast] [data-title] {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: light-dark(var(--color-zinc-900), var(--color-zinc-100));
+}
+[data-sonner-toast] [data-description] {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--fg-muted) !important;
+  overflow-wrap: anywhere;
+  max-height: 7.5rem;
+  overflow-y: auto;
+}
+[data-sonner-toast] [data-button] {
+  flex-basis: 100%;
+  margin: 0.5rem 0 0 !important;
+  height: 1.75rem;
+  width: fit-content;
+  padding: 0 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--sunken) !important;
+  border: 1px solid var(--line-strong);
+  color: light-dark(var(--color-zinc-900), var(--color-zinc-100)) !important;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+[data-sonner-toast] [data-button]:hover {
+  border-color: var(--fg-subtle);
+}
+[data-sonner-toast] [data-close-button] {
+  background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important;
+  color: var(--fg-muted) !important;
+}
