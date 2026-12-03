@@ -5,10 +5,10 @@ import { loadState } from '../state.ts';
 import { reviewerStateFor } from '../review-actions.ts';
 import { gitlab as defaultGitlab } from '../gitlab-api.ts';
 import { isNotFound } from '../gitlab-notes.ts';
-import { warn } from '../log.ts';
 import { AddToReviewRequest, DraftEdit, Ok, PostedInfo, ReviewId, SubmitRequest, Submitted } from '@worldia/marginalia-contract';
 import { jsonBody, jsonOf, route } from './route-kit.ts';
 import { notTracked } from './read-kit.ts';
+import { createDraft } from './draft-create.ts';
 import { broadcast, locate, postQueue, refreshState, shortMessage } from './context.ts';
 
 // Comments go up as GitLab draft notes (the "pending review"): private to the token's owner until
@@ -31,26 +31,13 @@ export function writeRoutes(app: any, gitlab = defaultGitlab) {
     const already = posted.find(project.key, found.slug, commentId);
     if (already) return c.json({ error: 'already posted', posted: already }, 409);
     const hasTarget = path !== undefined || line !== undefined;
-    let draft;
-    let text = body;
-    let inline = false;
+    let created;
     try {
-      if (hasTarget) {
-        try {
-          draft = await gitlab.createInlineDraftNote(project, mr.iid, text, path, line);
-          inline = true;
-        } catch (err) {
-          // Typically a line outside the diff (400): keep the comment, drop the anchor.
-          warn({ ...mr, project }, `Inline draft on ${path}${line ? `:${line}` : ''} failed, adding a general note: ${shortMessage(err).slice(0, 200)}`);
-        }
-      }
-      if (!inline) {
-        if (hasTarget) text = `\`${path}${line ? `:${line}` : ''}\`\n\n${text}`;
-        draft = await gitlab.createDraftNote(project, mr.iid, text);
-      }
+      created = await createDraft(gitlab, project, mr, { body, path, line });
     } catch (err) {
       return c.json({ error: shortMessage(err) }, 502);
     }
+    const { draft, text, inline } = created;
     const entry = posted.recordDraft(project.key, found.slug, commentId, { iid: mr.iid, draftId: draft.id, body: text, mrUrl: mr.web_url, url: mr.web_url, inline: hasTarget ? inline : undefined });
     void recordPosted({ project, slug: found.slug, iid: mr.iid, commentId, body });
     refreshState(project, mr, gitlab);
