@@ -36,9 +36,11 @@ const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : NaN);
 // The person went through this report: they sent their review (a note or a decision) after it was
 // written, and have no comment left pending. What they did not add stays out of the inbox until the
 // MR comes back to them: the author pushes or answers after their review (a new push also brings a
-// new report).
+// new report). An approval settles it for good, as on Home: what the author pushes or answers after
+// it, and the report written on that push, do not hand the MR back.
 export function settled(state: any, reviewedAt: string | null) {
   if (!state?.reviewed || state.drafts > 0) return false;
+  if (state.decision === 'approved') return true;
   const mine = ms(state.myActivityAt);
   if (!(mine >= ms(reviewedAt))) return false;
   return !(ms(state.lastPushAt) > mine || ms(state.authorActivityAt) > mine);
