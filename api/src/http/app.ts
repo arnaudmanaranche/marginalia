@@ -16,6 +16,7 @@ import { jobRoutes } from './routes-jobs.ts';
 import { queueRoutes } from './routes-queue.ts';
 import { contextRoutes } from './routes-context.ts';
 import { approvalRoutes } from './routes-approvals.ts';
+import { cleanupRoutes } from './routes-cleanup.ts';
 import { liveRoutes, serveStatic } from './routes-live.ts';
 
 const DESCRIPTION = `The contract between the studio server and the React app. Generated from the zod schemas the routes validate with.
@@ -63,6 +64,7 @@ export function createApp({ hosts, gitlab, auth }: { hosts?: () => Set<string>; 
   queueRoutes(app);
   contextRoutes(app);
   approvalRoutes(app);
+  cleanupRoutes(app);
   liveRoutes(app);
 
   app.doc31('/openapi.json', {

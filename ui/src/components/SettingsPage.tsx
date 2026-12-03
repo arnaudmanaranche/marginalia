@@ -8,6 +8,7 @@ import { inTime } from '../lib/utils';
 import { keys } from '../lib/queryKeys';
 import { arrive } from '../lib/motion';
 import { AppearanceSettings } from './AppearanceSettings';
+import { CleanupSettings } from './CleanupSettings';
 import { ProjectsSettings } from './ProjectsSettings';
 import { SettingGroup, SettingRow } from './SettingRow';
 import { Input } from './ds/Input';
@@ -124,6 +125,8 @@ export function SettingsPage({ settings, defaults, projects = [], nextPollAt = n
       </SettingGroup>
 
       <ProjectsSettings projects={projects} />
+
+      <CleanupSettings />
 
       {/* Appears only when something changed, over the page's foot: Save is the one primary action. */}
       <AnimatePresence initial={false}>

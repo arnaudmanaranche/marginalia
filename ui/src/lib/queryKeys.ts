@@ -23,6 +23,8 @@ export const keys = {
   jobs: [...root.runs, '*', 'jobs'] as const,
   queue: [...root.runs, '*', 'queue'] as const,
   contexts: [...root.runs, '*', 'contexts'] as const,
+  // Under 'runs' too: an orphan appears or goes with a run.
+  cleanup: [...root.runs, '*', 'cleanup'] as const,
   context: (key: string) => [...root.runs, '*', 'context', key] as const,
   approvals: ['approvals'] as const,
   me: ['me'] as const,

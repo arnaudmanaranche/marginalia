@@ -60,6 +60,10 @@ The words below are the only ones the code, the docs and the studio use for thes
 
 **Run**: one execution of the agent for one invocation on one MR, in its own ephemeral worktree. Ends with a review or a visible failure.
 
+**Orphan run**: a failed run of a review that has no report and that the bot no longer tracks (a branch deleted, an MR closed before its first report). Nothing will run it again, so its failure would stay on Home for good.
+
+**Cleanup**: the part of Settings that lists what the bot keeps that nothing will act on again (today, orphan runs) and archives it: moved to `archive/<day>/` in the data folder, out of the studio, never deleted.
+
 **Pass**: one project's turn in a poll. Lists its open MRs, decides what each needs (review, triage, nothing), shows where each stands, does the work one MR at a time and records it in the state. `passOver()` in `api/src/poll-pass.ts`; a poll is one pass per project.
 
 **Review**: the validated result of a run on an MR, in the shape of the contract. Never a free-form report.

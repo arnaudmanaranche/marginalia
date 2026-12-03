@@ -75,6 +75,8 @@ Every Claude run writes a row with its cost in the `run` table. The daily budget
 
 SQLite on a persistent volume, one instance. Postgres is the step if more than one instance is ever needed.
 
+The run journal keeps its latest runs per review. An orphan run (a failed run of a review with no report that the bot no longer tracks) is listed in Settings, Cleanup (`GET /api/cleanup`), and archived from there (`POST /api/cleanup`): its directory moves to `<data dir>/archive/<day>/runs/<project>/<review>` and nothing is deleted (`api/src/orphan-runs.ts` decides, `orphan-runs-store.ts` moves).
+
 ## How it was delivered
 
 Every step is done. A clone keeps its `.env` and state files at the repo root, and the contract is published as `@worldia/marginalia-contract` next to the bot, with the same version.
