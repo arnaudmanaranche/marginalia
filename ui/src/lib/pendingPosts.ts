@@ -61,6 +61,9 @@ export function addToReview(req: AddToReview) {
   );
 }
 
+// The comments on their way, by postedKey: a proposal among them is decided already.
+export const useAdding = (): Readonly<Record<string, PostedInfo>> => useSyncExternalStore(subscribe, () => entries);
+
 // The server's record of posted comments, plus the ones still on their way.
 export function useMergedPosted(server: Record<string, PostedInfo>) {
   const local = useSyncExternalStore(subscribe, () => entries);

@@ -3,20 +3,24 @@ import type { ReviewItem } from './api';
 import { useApprovals } from './approvalsApi';
 import { useContexts, waitsForApproval } from './contextApi';
 import { botBySlug } from './botState';
-import { failuresNeedingYou, reviewsNeedingYou } from './feed';
+import { failuresNeedingYou, proposalsNeedingYou, reviewsNeedingYou } from './feed';
+import { useAdding } from './pendingPosts';
+import { useSendingSlugs } from './sending';
 import { useReviews } from './useReviews';
 import { useJobs } from './useJobs';
 
 // What waits on a person, the one definition Home's headline and the Home tab both count: the reviews
 // whose turn is theirs, the jobs that failed for good, the context drafts, and the proposed comments
-// (one line, however many).
+// (one line, however many), less those of a review being sent.
 export function useNeedsYou(items: ReviewItem[]) {
   const { jobs, known: jobsKnown } = useJobs();
   // The MRs the bot still tracks, in every project whatever the filter shows: a failure on any other needs nobody.
   const mrs = useReviews().data?.status?.mrs;
   const open = useMemo(() => (mrs ? new Set(botBySlug(mrs).keys()) : null), [mrs]);
   const approvals = useApprovals();
-  const proposals = approvals.data?.proposals.length ?? 0;
+  const sending = useSendingSlugs();
+  const adding = useAdding();
+  const proposals = useMemo(() => proposalsNeedingYou(approvals.data?.proposals ?? [], sending, adding).length, [approvals.data, sending, adding]);
   const contexts = useContexts();
   const drafts = contexts.contexts.filter(waitsForApproval);
   // Whether every source has answered (or failed): until then the count is not said, rather than said low.

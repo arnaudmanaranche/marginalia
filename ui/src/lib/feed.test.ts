@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Job, MyState, ReviewItem } from './api';
-import { failuresNeedingYou, reviewsNeedingYou, runningNow } from './feed';
+import type { Proposal } from './approvalsApi';
+import { failuresNeedingYou, proposalsNeedingYou, reviewsNeedingYou, runningNow } from './feed';
 
 const state = (over: Partial<MyState> = {}): MyState => ({ requested: false, decision: null, reviewed: false, drafts: 0, myActivityAt: null, lastPushAt: null, authorActivityAt: null, peerActivityAt: null, unresolved: 0, computedAt: 'x', ...over } as MyState);
 const review = (slug: string, myState: MyState | null, over: Partial<ReviewItem> = {}) => ({ slug, kind: 'review', tracked: true, myState, ...over } as ReviewItem);
@@ -26,5 +27,11 @@ describe('the feed', () => {
     const jobs = [{ ...job('w/c', 'failed'), iid: 1, what: 'review' }, { ...job('w/e', 'failed'), iid: 2, what: 'review' }, { ...job('w', 'failed'), iid: null, what: 'understand' }] as Job[];
     expect(failuresNeedingYou(jobs, new Set(['w/e'])).map((j) => j.slug)).toEqual(['w/e', 'w']);
     expect(failuresNeedingYou(jobs, null)).toHaveLength(3);
+  });
+  it('leaves out the proposals of a review being sent, and one being added to the review', () => {
+    const p = (slug: string, findingId: string) => ({ slug, findingId } as Proposal);
+    const proposals = [p('w/1', 'a'), p('w/1', 'b'), p('w/2', 'c'), p('w/3', 'd')];
+    expect(proposalsNeedingYou(proposals, new Set(['w/1']), { 'w/2:c': {} }).map((x) => x.findingId)).toEqual(['d']);
+    expect(proposalsNeedingYou(proposals, new Set(), {})).toHaveLength(4);
   });
 });

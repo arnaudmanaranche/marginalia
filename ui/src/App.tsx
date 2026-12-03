@@ -24,7 +24,6 @@ import { Screen, loadReader } from './components/Screen';
 import { CommandPalette } from './components/CommandPalette';
 import { TipLayer } from './components/ds/TipLayer';
 import { Crashed } from './components/Crashed';
-import { useApprovals } from './lib/approvalsApi';
 import { liveRunOf } from './lib/liveRun';
 import { useTheme } from './lib/theme';
 import { hrefOf } from './lib/hashRoute';
@@ -86,7 +85,6 @@ export function App() {
   const { isUnread } = useSeen(current);
   const projects = data?.projects;
   const several = hasSeveralProjects(projects);
-  const approvalCount = useApprovals().data?.proposals.length ?? 0;
   const pages = useMemo(() => palettePages(projects ?? []), [projects]);
   const titles = useMemo(() => new Map(items.map((i) => [i.slug, i.title])), [items]);
   const filter = activeFilter(projectFilter, projects);
@@ -95,6 +93,8 @@ export function App() {
   const needsYou = useNeedsYou(items);
   // The Home tab says a number once it is the whole one.
   const waitingAll = needsYou.known ? needsYou.count : 0;
+  // The Approvals tab counts what Needs you counts: none of a review being sent, nor one being added.
+  const approvalCount = needsYou.proposals;
 
   const [theme] = useTheme();
   const go = (s: string | null) => {

@@ -11,6 +11,7 @@ import { SeverityDot } from './ds/Severity';
 import { ChevronRight } from 'lucide-react';
 import { EASE_OUT } from '../lib/motion';
 import { hrefOf } from '../lib/hashRoute';
+import { useSending } from '../lib/sending';
 
 // Where I stand on the MR, from GitLab (see standingOf), when it says more than the group the row
 // sits in: "Review requested" is what "Needs your first review" means, "You commented" what
@@ -26,7 +27,9 @@ function StandingBadge({ item }: { item: ReviewItem }) {
 // doing. A row that `arrived` while the page was open slides in and glows for a moment; one that
 // `changed` (a new report, queued, failed) glows the same way where it stands.
 // `reason`: why it is in the feed's Needs-you list ("Returned to you"), said beside the title.
+// While my review of it is being sent, the row says so in place of the reason and what waits to be sent.
 export function ReviewRow({ item, unread, reviewing = false, held = false, arrived = false, changed = false, showProject = false, reason }: { item: ReviewItem; unread: boolean; reviewing?: boolean; held?: boolean; arrived?: boolean; changed?: boolean; showProject?: boolean; reason?: string }) {
+  const sending = useSending(item.slug);
   const title = (
     <>
       {item.iid && <span className="mr-2 font-mono text-[11px] tabular-nums text-fg-muted">!{item.iid}</span>}
@@ -49,7 +52,8 @@ export function ReviewRow({ item, unread, reviewing = false, held = false, arriv
     >
       <span className={unread ? 'size-2 shrink-0 rounded-full bg-run' : 'size-2 shrink-0'} aria-hidden />
       <a href={hrefOf(item.slug)} data-vt-title={item.slug} className="min-w-0 flex-1 basis-64 truncate font-medium hover:underline">{title}</a>
-      {reason && <span className="shrink-0 text-xs text-fg-muted">{reason}</span>}
+      {reason && !sending && <span className="shrink-0 text-xs text-fg-muted">{reason}</span>}
+      {sending && <LivePill tone="run" label="Sending" live title="Your review is on its way to GitLab" />}
       {/* An MR that came back to me says what changed since I last looked, in one line. */}
       {groupOf(item) === 'returned' && <RowRecap item={item} />}
       {arrived && <Badge tone="info">New</Badge>}
@@ -69,7 +73,7 @@ export function ReviewRow({ item, unread, reviewing = false, held = false, arriv
           {item.important > 0 && <span className="inline-flex items-center gap-1.5" title={`${item.important} important`}><SeverityDot level="important" />{item.important}<span className="sr-only"> important</span></span>}
         </span>
       )}
-      <StandingBadge item={item} />
+      {!sending && <StandingBadge item={item} />}
       {/* Low risk is the quiet default: only a risk worth weighing is shown. */}
       {item.risk !== 'low' && <RiskBadge level={item.risk ?? null} />}
       {/* My own MR gets no verdict from me: I answer it, I do not review it. */}

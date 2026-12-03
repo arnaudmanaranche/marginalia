@@ -1,5 +1,7 @@
 import type { Job, ReviewItem } from './api';
+import type { Proposal } from './approvalsApi';
 import { groupOf, type GroupId } from './dashboard';
+import { postedKey } from './postedKey';
 
 // What Home's feed lists (ADR 0007).
 
@@ -11,6 +13,12 @@ const REASON: Partial<Record<GroupId, string>> = { first: 'First review', return
 export function reviewsNeedingYou(items: ReviewItem[]): { item: ReviewItem; reason: string }[] {
   const withGroup = items.map((item) => ({ item, group: groupOf(item) })).filter((x): x is { item: ReviewItem; group: GroupId } => x.group !== null && MINE.includes(x.group));
   return withGroup.sort((a, b) => MINE.indexOf(a.group) - MINE.indexOf(b.group)).map(({ item, group }) => ({ item, reason: REASON[group]! }));
+}
+
+// The proposed comments still to decide: not one being added to the review (`adding`, by postedKey),
+// nor any of an MR whose review is being sent (`sending`): that review is already on its way.
+export function proposalsNeedingYou(proposals: Proposal[], sending: ReadonlySet<string>, adding: Readonly<Record<string, unknown>>): Proposal[] {
+  return proposals.filter((p) => !sending.has(p.slug) && !(postedKey(p.slug, p.findingId) in adding));
 }
 
 // The jobs whose latest run failed for a reason that does not pass by itself: a person has to look.
