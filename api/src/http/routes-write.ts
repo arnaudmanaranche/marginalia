@@ -33,7 +33,7 @@ export function writeRoutes(app: any, gitlab = defaultGitlab) {
     const hasTarget = path !== undefined || line !== undefined;
     let created;
     try {
-      created = await createDraft(gitlab, project, mr, { body, path, line });
+      created = await createDraft(gitlab, project, mr, { body, path, line }, new Set(posted.entries().map((e) => e.info.draftId)));
     } catch (err) {
       return c.json({ error: shortMessage(err) }, 502);
     }
