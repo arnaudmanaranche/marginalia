@@ -95,3 +95,30 @@ test('a local studio has no one signed in: /api/me is an empty object, not the a
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), {});
 });
+
+test('a draft GitLab kept after a lost answer is adopted at once, so it is recorded and never created twice', async () => {
+  const create = fake.gitlab.createDraftNote;
+  fake.gitlab.createDraftNote = async (...args) => { await create(...args); throw new Error('timeout'); };
+  const lost = await post('/api/post', { slug: SLUG, commentId: 'c10', body: 'lost answer' });
+  fake.gitlab.createDraftNote = create;
+  assert.equal(lost.status, 200);
+  const kept = fake.drafts.filter((d) => d.note === 'lost answer');
+  assert.equal(kept.length, 1);
+  assert.equal((await lost.json()).draftId, kept[0].id);
+  assert.equal((await post('/api/post', { slug: SLUG, commentId: 'c10', body: 'lost answer' })).status, 409);
+});
+
+test('a draft left on GitLab and recorded nowhere is reused when its comment is added', async () => {
+  await fake.gitlab.createDraftNote(null, 7, 'left over');
+  const res = await post('/api/post', { slug: SLUG, commentId: 'c13', body: 'left over' });
+  assert.equal(res.status, 200);
+  assert.equal(fake.drafts.filter((d) => d.note === 'left over').length, 1);
+});
+
+test('two comments with the same words are two drafts', async () => {
+  const first = await post('/api/post', { slug: SLUG, commentId: 'c11', body: 'same words' });
+  const second = await post('/api/post', { slug: SLUG, commentId: 'c12', body: 'same words' });
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 200);
+  assert.equal(fake.drafts.filter((d) => d.note === 'same words').length, 2);
+});
