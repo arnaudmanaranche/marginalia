@@ -10,8 +10,11 @@ import { postedKey } from './postedKey';
 const MINE: GroupId[] = ['first', 'returned', 'unsent', 'mine'];
 const REASON: Partial<Record<GroupId, string>> = { first: 'First review', returned: 'Returned to you', unsent: 'Review to send', mine: 'Comments on your MR' };
 
-export function reviewsNeedingYou(items: ReviewItem[]): { item: ReviewItem; reason: string }[] {
-  const withGroup = items.map((item) => ({ item, group: groupOf(item) })).filter((x): x is { item: ReviewItem; group: GroupId } => x.group !== null && MINE.includes(x.group));
+// A first review the bot is still running (`reviewing`) waits on the bot, not on me: it is listed in
+// Running now only, and joins the turns once its report is there.
+export function reviewsNeedingYou(items: ReviewItem[], reviewing: (i: ReviewItem) => boolean = () => false): { item: ReviewItem; reason: string }[] {
+  const withGroup = items.map((item) => ({ item, group: groupOf(item) }))
+    .filter((x): x is { item: ReviewItem; group: GroupId } => x.group !== null && MINE.includes(x.group) && !(x.group === 'first' && reviewing(x.item)));
   return withGroup.sort((a, b) => MINE.indexOf(a.group) - MINE.indexOf(b.group)).map(({ item, group }) => ({ item, reason: REASON[group]! }));
 }
 

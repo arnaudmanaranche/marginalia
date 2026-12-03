@@ -34,7 +34,7 @@ export function HomeFeed({ loaded, items, titles, isUnread, isReviewing, isHeld,
   const since = useLastVisit();
   const contexts = useContexts();
   const now = useNow(true);
-  const { jobs: raw, proposals, drafts, reviews, failures: rawFailures, count, known } = useNeedsYou(items);
+  const { jobs: raw, proposals, drafts, reviews, failures: rawFailures, count, known } = useNeedsYou(items, isReviewing);
   // Jobs of every project take their MR's title, whatever the project filter shows (`titles`).
   const jobs = useMemo(() => (raw ? withTitles(raw, titles) : raw), [raw, titles]);
   const failures = useMemo(() => withTitles(rawFailures, titles), [rawFailures, titles]);

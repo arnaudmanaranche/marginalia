@@ -34,4 +34,8 @@ describe('the feed', () => {
     expect(proposalsNeedingYou(proposals, new Set(['w/1']), { 'w/2:c': {} }).map((x) => x.findingId)).toEqual(['d']);
     expect(proposalsNeedingYou(proposals, new Set(), {})).toHaveLength(4);
   });
+  it('leaves a first review the bot is running to Running now, and keeps a returned one it re-runs', () => {
+    const items = [review('first', state()), review('back', state({ reviewed: true, myActivityAt: '2026-11-05T10:00:00Z', lastPushAt: '2026-11-06T10:00:00Z' }))];
+    expect(reviewsNeedingYou(items, () => true).map((x) => x.item.slug)).toEqual(['back']);
+  });
 });
