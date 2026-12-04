@@ -2,6 +2,14 @@ import { warn } from '../log.ts';
 import { shortMessage } from './context.ts';
 import { fileNote, leftOverDraft, type Comment } from '../draft-match.ts';
 
+// What creating a draft asks of GitLab: a narrow slice of the client (project and MR are the shared
+// `any` shapes of the migration debt).
+export interface DraftClient {
+  listDraftNotes(project: any, iid: any): Promise<any[]>;
+  createInlineDraftNote(project: any, iid: any, body: string, path: any, line: any): Promise<{ id: any }>;
+  createDraftNote(project: any, iid: any, body: string): Promise<{ id: any }>;
+}
+
 type Kept = () => Promise<ReturnType<typeof leftOverDraft>>;
 
 // Puts one comment on GitLab as a draft note: inline on path:line when given, else (or if GitLab
@@ -9,7 +17,7 @@ type Kept = () => Promise<ReturnType<typeof leftOverDraft>>;
 // already there for this comment is reused, before the call and after it failed: GitLab may have
 // kept it without answering. If the drafts cannot be listed before, nothing is created: a draft
 // may be there, and a second one would be published too. After a failure the call's own error wins.
-export async function createDraft(gitlab: any, project: any, mr: any, comment: Comment, taken: Set<unknown> = new Set()) {
+export async function createDraft(gitlab: DraftClient, project: any, mr: any, comment: Comment, taken: Set<unknown> = new Set()) {
   const left = leftOverDraft(await gitlab.listDraftNotes(project, mr.iid), comment, taken);
   if (left) return left;
   const kept: Kept = async () => leftOverDraft(await gitlab.listDraftNotes(project, mr.iid).catch(() => []), comment, taken);
@@ -23,7 +31,7 @@ export async function createDraft(gitlab: any, project: any, mr: any, comment: C
 }
 
 // `kept` finds the draft a failed call left behind, so the general fallback never doubles an inline one.
-async function postDraft(gitlab: any, project: any, mr: any, comment: Comment, kept: Kept) {
+async function postDraft(gitlab: DraftClient, project: any, mr: any, comment: Comment, kept: Kept) {
   const { body, path, line } = comment;
   const hasTarget = path !== undefined || line !== undefined;
   let draft;
