@@ -27,6 +27,7 @@ export const Pushes = z.object({
 }).meta({ id: 'Pushes' });
 
 export const DraftNote = z.object({ id: z.number().int(), body: z.string(), path: nullable(z.string()), line: nullable(z.number().int()) }).meta({ id: 'DraftNote' });
+export type DraftNote = z.infer<typeof DraftNote>;
 export const Drafts = z.object({ drafts: z.array(DraftNote) }).meta({ id: 'Drafts' });
 
 export const FixesStatus = z.object({

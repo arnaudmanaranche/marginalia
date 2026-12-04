@@ -1,11 +1,12 @@
 import { warn } from '../log.ts';
 import { shortMessage } from './context.ts';
+import type { DraftNote } from '@worldia/marginalia-contract';
 import { fileNote, leftOverDraft, type Comment } from '../draft-match.ts';
 
 // What creating a draft asks of GitLab: a narrow slice of the client (project and MR are the shared
 // `any` shapes of the migration debt).
 export interface DraftClient {
-  listDraftNotes(project: any, iid: any): Promise<any[]>;
+  listDraftNotes(project: any, iid: any): Promise<DraftNote[]>;
   createInlineDraftNote(project: any, iid: any, body: string, path: any, line: any): Promise<{ id: any }>;
   createDraftNote(project: any, iid: any, body: string): Promise<{ id: any }>;
 }
@@ -34,13 +35,9 @@ export async function createDraft(gitlab: DraftClient, project: any, mr: any, co
 async function postDraft(gitlab: DraftClient, project: any, mr: any, comment: Comment, kept: Kept) {
   const { body, path, line } = comment;
   const hasTarget = path !== undefined || line !== undefined;
-  let draft;
-  let text = body;
-  let inline = false;
   if (hasTarget) {
     try {
-      draft = await gitlab.createInlineDraftNote(project, mr.iid, text, path, line);
-      inline = true;
+      return { draft: await gitlab.createInlineDraftNote(project, mr.iid, body, path, line), text: body, inline: true };
     } catch (err) {
       const found = await kept();
       if (found) return found;
@@ -48,9 +45,6 @@ async function postDraft(gitlab: DraftClient, project: any, mr: any, comment: Co
       warn({ ...mr, project }, `Inline draft on ${path}${line ? `:${line}` : ''} failed, adding a general note: ${shortMessage(err).slice(0, 200)}`);
     }
   }
-  if (!inline) {
-    if (hasTarget) text = fileNote(comment);
-    draft = await gitlab.createDraftNote(project, mr.iid, text);
-  }
-  return { draft, text, inline };
+  const text = hasTarget ? fileNote(comment) : body;
+  return { draft: await gitlab.createDraftNote(project, mr.iid, text), text, inline: false };
 }
