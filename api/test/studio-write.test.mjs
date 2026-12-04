@@ -122,3 +122,29 @@ test('two comments with the same words are two drafts', async () => {
   assert.equal(second.status, 200);
   assert.equal(fake.drafts.filter((d) => d.note === 'same words').length, 2);
 });
+
+test('a draft at another line is not adopted for this line', async () => {
+  await fake.gitlab.createInlineDraftNote(null, 7, 'same text', 'a.js', 2);
+  const res = await post('/api/post', { slug: SLUG, commentId: 'c14', body: 'same text', path: 'a.js', line: 99 });
+  assert.equal(res.status, 200);
+  assert.equal(fake.drafts.filter((d) => d.note.includes('same text')).length, 2);
+});
+
+test('an inline draft GitLab kept after a lost answer is adopted, not doubled by the general fallback', async () => {
+  const inline = fake.gitlab.createInlineDraftNote;
+  fake.gitlab.createInlineDraftNote = async (...args) => { await inline(...args); throw new Error('timeout'); };
+  const res = await post('/api/post', { slug: SLUG, commentId: 'c15', body: 'inline lost', path: 'a.js', line: 2 });
+  fake.gitlab.createInlineDraftNote = inline;
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).inline, true);
+  assert.equal(fake.drafts.filter((d) => d.note.includes('inline lost')).length, 1);
+});
+
+test('when the drafts cannot be listed nothing is created: one may already be there', async () => {
+  const list = fake.gitlab.listDraftNotes;
+  fake.gitlab.listDraftNotes = async () => { throw new Error('down'); };
+  const res = await post('/api/post', { slug: SLUG, commentId: 'c16', body: 'unlisted' });
+  fake.gitlab.listDraftNotes = list;
+  assert.equal(res.status, 502);
+  assert.equal(fake.drafts.filter((d) => d.note === 'unlisted').length, 0);
+});
