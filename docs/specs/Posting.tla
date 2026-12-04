@@ -71,7 +71,7 @@ Next == \/ \E c \in Comments : AddStart(c) \/ AddReuse(c)
         \/ Reconcile \/ Crash
 Spec == Init /\ [][Next]_vars
 
-\* A comment reaches the MR once.
+\* A comment is published at most once (that it is published at all is not checked).
 NoDuplicatePublished == \A c \in Comments : Cardinality({i \in GP : own[i] = c}) <= 1
 \* A comment has one draft on GitLab: what adopting a kept draft guarantees.
 OneDraftPerComment == \A c \in Comments : Cardinality({i \in GD : own[i] = c}) <= 1
