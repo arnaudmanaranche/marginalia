@@ -6,10 +6,11 @@ import { useRun, useRuns } from '../lib/useRuns';
 import { useNow } from '../lib/useNow';
 import { unfold } from '../lib/motion';
 import { position } from '../lib/plan';
-import { runHeadline, runTime, type Tone } from '../lib/runs';
+import { earlierRun, runHeadline, runTime, type Tone } from '../lib/runs';
 import { cn } from '../lib/utils';
 import { NoteMarkdown } from './NoteMarkdown';
 import { DoctorCard } from './DoctorCard';
+import { RunPicker } from './RunPicker';
 import { RunSteps } from './RunSteps';
 import { RunPlan } from './RunPlan';
 import { AgentMonitor } from './AgentMonitor';
@@ -27,18 +28,22 @@ const PILL: Record<Tone, { tone: LiveTone; label: string }> = {
 };
 
 // The bot's activity on this review, as a plan the person watches fill: each stage on a rail, what
-// the agent is doing now, the tools it calls and the time it takes. It goes once the run ends; a
-// failed run stays, folded to its headline when a report is on screen, with why and the doctor.
+// the agent is doing now, the tools it calls and the time it takes. Once the run ends it folds to
+// its headline and stays, with the history of the runs the bot kept: pick one to read what it did,
+// agents and all. A failed run says why and brings the doctor.
 export function RunPanel({ slug, awaiting, failure = null, collapsible = false, defaultOpen = true, liveRunId }: { slug: string; awaiting: 'queued' | 'failed' | null; failure?: Failure | null; collapsible?: boolean; defaultOpen?: boolean; liveRunId?: string | null }) {
   const runs = useRuns(slug);
   const [open, setOpen] = useState(defaultOpen);
   const [log, setLog] = useState(false);
-  const selectedId = liveRunId ?? runs?.[0]?.id ?? null;
+  // A run still going wins; otherwise the one picked in the history, else the newest.
+  const [picked, setPicked] = useState<string | null>(null);
+  const selectedId = liveRunId ?? (runs?.some((r) => r.id === picked) ? picked : null) ?? runs?.[0]?.id ?? null;
   const trace = useRun(slug, selectedId);
   const run = trace ?? runs?.find((r) => r.id === selectedId) ?? null;
   const running = run?.outcome === 'running';
   const now = useNow(running);
-  const headline = runHeadline(run, { awaiting, now, failure });
+  const earlier = run && runs && runs.length > 0 && run.id !== runs[0].id;
+  const headline = earlier ? earlierRun(run, now) : runHeadline(run, { awaiting, now, failure });
   // What to do about a known kind of failure; an unknown one is the doctor's to explain, below.
   const why = (run?.failure ?? (run ? null : failure)) ?? null;
   const advice = why && why.kind !== 'unknown' ? why : null;
@@ -74,6 +79,7 @@ export function RunPanel({ slug, awaiting, failure = null, collapsible = false, 
                   <NoteMarkdown className="text-fg-muted">{advice.advice}</NoteMarkdown>
                 </div>
               )}
+              {runs && runs.length > 1 && !liveRunId && <RunPicker runs={runs} value={selectedId ?? runs[0].id} now={now} onChange={setPicked} />}
               {run && <div className="max-w-3xl"><RunPlan stages={run.stages} steps={trace?.steps} now={now} /></div>}
               {swarm && swarm.agents.length > 0 && <AgentFindings swarm={swarm} />}
               {agents.length > 0 && (
