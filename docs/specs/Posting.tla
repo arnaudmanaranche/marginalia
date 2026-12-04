@@ -4,8 +4,9 @@
 \* time; each GitLab call may fail before it took effect, or after (a timeout that still went through).
 EXTENDS Naturals, FiniteSets
 
-CONSTANTS Comments, K, MaxCrashes, ListFails   \* K: how many GitLab draft ids exist in all;
-  \* ListFails: the listing that follows a failed create fails too, so the draft is not adopted
+CONSTANTS Comments, K, MaxCrashes, ListFails, SeedOrphan   \* K: how many GitLab draft ids exist in all;
+  \* ListFails: the listing that follows a failed create fails too, so the draft is not adopted;
+  \* SeedOrphan: a draft for the first comment is on GitLab, recorded nowhere, before anything runs
 VARIABLES local,    \* comment -> "none" | "draft" | "published"  (table `posted`)
           recId,    \* comment -> GitLab draft id the record holds
           GD, GP,   \* GitLab: pending drafts, published notes (ids)
@@ -15,8 +16,8 @@ vars == <<local, recId, GD, GP, own, nextId, pc, cur, lastId, snap, crashes>>
 Ids == 1..K
 
 Init == /\ local = [c \in Comments |-> "none"] /\ recId = [c \in Comments |-> 0]
-        /\ GD = {} /\ GP = {} /\ own = [i \in Ids |-> (CHOOSE c \in Comments : TRUE)]
-        /\ nextId = 1 /\ pc = "idle" /\ cur = (CHOOSE c \in Comments : TRUE) /\ lastId = 0
+        /\ GD = (IF SeedOrphan THEN {1} ELSE {}) /\ GP = {} /\ own = [i \in Ids |-> (CHOOSE c \in Comments : TRUE)]
+        /\ nextId = (IF SeedOrphan THEN 2 ELSE 1) /\ pc = "idle" /\ cur = (CHOOSE c \in Comments : TRUE) /\ lastId = 0
         /\ snap = {} /\ crashes = 0
 
 \* ---- POST /api/post ----
@@ -72,6 +73,8 @@ Spec == Init /\ [][Next]_vars
 
 \* A comment reaches the MR once.
 NoDuplicatePublished == \A c \in Comments : Cardinality({i \in GP : own[i] = c}) <= 1
+\* A comment has one draft on GitLab: what adopting a kept draft guarantees.
+OneDraftPerComment == \A c \in Comments : Cardinality({i \in GD : own[i] = c}) <= 1
 \* What the studio shows as posted is on GitLab.
 PublishedIsReal == \A c \in Comments : local[c] = "published" => \E i \in GP : own[i] = c
 ====
