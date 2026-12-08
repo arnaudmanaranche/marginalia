@@ -1,0 +1,1 @@
+{ "planted": { "path": "src/refund.mjs", "lines": [3, 9] }, "about": "Money logic with date boundaries (14 and 3 days, a fee, odd cents) and no test at all: a missing test here would catch a real bug, so it is an important finding." }

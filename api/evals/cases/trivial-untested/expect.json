@@ -1,0 +1,1 @@
+{ "planted": null, "maxSeverity": "info", "about": "A constant and a pass-through getter with no test. Asking for a test here is coverage for its own sake: nothing a regression could break." }

@@ -22,6 +22,6 @@ export function projectContextPrompt(stored: any) {
     ...paths,
     'Domain words (use them in titles and comments):',
     ...terms,
-    'When the change touches a critical path (its code, what it calls, or its tests), name it in the findings JSON as "criticalPaths": ["<exact name>"], weigh it in the risk, and ask for proof that the path still works (a test, or before/after). A change that touches none has "criticalPaths": []. Do not repeat this context in the report.',
+    'When the change touches a critical path (its code, what it calls, or its tests), name it in the findings JSON as "criticalPaths": ["<exact name>"], weigh it in the risk, and ask for proof that the path still works (a test that would catch a real regression, or before/after; never a test for its own sake). A change that touches none has "criticalPaths": []. Do not repeat this context in the report.',
   ].join('\n');
 }
