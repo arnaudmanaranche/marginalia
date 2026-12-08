@@ -1,7 +1,13 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+type ClassValue = string | number | false | null | undefined | ClassValue[] | Record<string, unknown>;
 
-export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
+function flatten(input: ClassValue): string[] {
+  if (!input && input !== 0) return [];
+  if (Array.isArray(input)) return input.flatMap(flatten);
+  if (typeof input === 'object') return Object.keys(input).filter((k) => input[k]);
+  return [String(input)];
+}
+
+export const cn = (...inputs: ClassValue[]) => inputs.flatMap(flatten).join(' ');
 
 export function timeAgo(iso: string | null | undefined): string {
   if (!iso) return '?';
