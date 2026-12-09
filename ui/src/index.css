@@ -287,7 +287,6 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
   gap: 0.25rem 0.75rem;
   padding: 0.875rem 1rem !important;
   border: 1px solid var(--line-strong) !important;
-  border-left: 3px solid var(--toast-accent) !important;
   border-radius: 0.625rem !important;
   background: var(--surface) !important;
   color: light-dark(var(--color-zinc-900), var(--color-zinc-100)) !important;
