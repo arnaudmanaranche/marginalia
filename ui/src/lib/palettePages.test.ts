@@ -8,7 +8,7 @@ describe('palettePages', () => {
       ['Home', null],
       ['Activity', 'activity'],
       ['Queue', 'queue'],
-      ['Approvals', 'approvals'],
+      ['Inbox', 'inbox'],
       ['Settings', 'settings'],
       ['webapp project context', 'context:webapp'],
       ['api project context', 'context:api'],

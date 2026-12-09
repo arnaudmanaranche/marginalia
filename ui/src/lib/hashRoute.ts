@@ -27,7 +27,7 @@ export const findingRoute = (slug: string, findingId: string) => `${slug}?findin
 export const versionRoute = (slug: string, versionId: string | null) => (versionId ? `${slug}?version=${encodeURIComponent(versionId)}` : slug);
 
 export const SETTINGS_ROUTE = 'settings';
-export const APPROVALS_ROUTE = 'approvals';
+export const INBOX_ROUTE = 'inbox';
 // The sidebar's pages (ADR 0012): every job by day, and the bot's queue.
 export const ACTIVITY_ROUTE = 'activity';
 export const QUEUE_ROUTE = 'queue';
@@ -43,7 +43,7 @@ export const contextKeyOf = (route: string | null) => (route?.startsWith(CONTEXT
 export const criticalPathRoute = (projectKey: string, name: string) => `${contextRoute(projectKey)}?path=${encodeURIComponent(name)}`;
 
 // Whether a route is a review rather than a page.
-const PAGES = [SETTINGS_ROUTE, APPROVALS_ROUTE, ACTIVITY_ROUTE, QUEUE_ROUTE, JOBS_ROUTE];
+const PAGES = [SETTINGS_ROUTE, INBOX_ROUTE, ACTIVITY_ROUTE, QUEUE_ROUTE, JOBS_ROUTE];
 export const isReviewRoute = (slug: string | null) => slug !== null && !PAGES.includes(slug) && contextKeyOf(slug) === null;
 
 // The link to a route; no route is Home.

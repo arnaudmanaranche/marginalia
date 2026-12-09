@@ -1,9 +1,9 @@
 import { Suspense, lazy, type ReactNode } from 'react';
 import type { ReviewItem, ReviewsPayload } from '../lib/api';
-import { ACTIVITY_ROUTE, APPROVALS_ROUTE, JOBS_ROUTE, QUEUE_ROUTE, SETTINGS_ROUTE, contextKeyOf, isReviewRoute } from '../lib/hashRoute';
+import { ACTIVITY_ROUTE, INBOX_ROUTE, JOBS_ROUTE, QUEUE_ROUTE, SETTINGS_ROUTE, contextKeyOf, isReviewRoute } from '../lib/hashRoute';
 import { liveRunOf } from '../lib/liveRun';
 import { useReview } from '../lib/useReviews';
-import { ApprovalsView } from './ApprovalsPage';
+import { InboxView } from './InboxPage';
 import { ActivityView, QueueScreen } from './Pages';
 import { ProjectView } from './ProjectPage';
 import { ReviewMissing, ReviewSkeleton } from './ReviewSkeleton';
@@ -47,7 +47,7 @@ export function Screen({ home, ...props }: ScreenProps) {
   const { slug, path } = props.route;
   const projectKey = contextKeyOf(slug);
   if (slug === SETTINGS_ROUTE) return <SettingsPage settings={props.data?.settings ?? null} defaults={props.data?.settingsDefaults ?? null} projects={props.data?.projects ?? []} nextPollAt={props.data?.status?.nextPollAt ?? null} />;
-  if (slug === APPROVALS_ROUTE) return <ApprovalsView onOpen={props.onOpen} />;
+  if (slug === INBOX_ROUTE) return <InboxView onOpen={props.onOpen} />;
   if (slug === ACTIVITY_ROUTE || slug === JOBS_ROUTE) return <ActivityView items={props.items} onOpen={props.onOpen} />;
   if (slug === QUEUE_ROUTE) return <QueueScreen nextPollAt={props.data?.status?.nextPollAt ?? null} onOpen={props.onOpen} />;
   if (projectKey) return <ProjectView key={slug} projectKey={projectKey} focusPath={path} />;

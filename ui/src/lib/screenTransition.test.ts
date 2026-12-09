@@ -7,11 +7,11 @@ describe('sharedTitle', () => {
     expect(sharedTitle('webapp/feat-x', null)).toBe('webapp/feat-x');
   });
   it('carries the review when going to it from any page', () => {
-    expect(sharedTitle('approvals', 'webapp/feat-x')).toBe('webapp/feat-x');
+    expect(sharedTitle('inbox', 'webapp/feat-x')).toBe('webapp/feat-x');
   });
   it('carries nothing between pages, and does not move within one review', () => {
     expect(sharedTitle(null, 'settings')).toBeNull();
-    expect(sharedTitle('context:webapp', 'approvals')).toBeNull();
+    expect(sharedTitle('context:webapp', 'inbox')).toBeNull();
     expect(sharedTitle('webapp/feat-x', 'webapp/feat-x')).toBeUndefined();
   });
 });

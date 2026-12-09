@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ApprovalsPage } from './ApprovalsPage';
+import { InboxPage } from './InboxPage';
 import type { Proposal } from '../lib/approvalsApi';
 
 const p = (over: Partial<Proposal>): Proposal => ({
@@ -14,10 +14,10 @@ const proposals = [
 ];
 
 const meta = {
-  title: 'Scholia/Pages/ApprovalsPage',
-  component: ApprovalsPage,
+  title: 'Scholia/Pages/InboxPage',
+  component: InboxPage,
   args: { proposals, canPost: true, error: null, onRetry: () => {}, busyId: null, onDismiss: () => {}, onOpen: () => {}, reload: () => {} },
-} satisfies Meta<typeof ApprovalsPage>;
+} satisfies Meta<typeof InboxPage>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

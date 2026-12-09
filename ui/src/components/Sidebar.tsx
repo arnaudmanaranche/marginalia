@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { LayoutGroup, m } from 'motion/react';
 import { Activity, FolderGit2, Home, Inbox, ListOrdered, PanelLeftClose, Settings, X } from 'lucide-react';
-import { ACTIVITY_ROUTE, APPROVALS_ROUTE, QUEUE_ROUTE, SETTINGS_ROUTE, contextKeyOf, contextRoute } from '../lib/hashRoute';
+import { ACTIVITY_ROUTE, INBOX_ROUTE, QUEUE_ROUTE, SETTINGS_ROUTE, contextKeyOf, contextRoute } from '../lib/hashRoute';
 import { transition } from '../lib/motion';
 import { useModalFocus } from '../lib/useModalFocus';
 import { cn } from '../lib/utils';
@@ -50,7 +50,7 @@ function Item({ icon, label, active, collapsed, badge, said, onClick }: { icon: 
   );
 }
 
-// The studio's screens (ADR 0012), the way a developer platform keeps them in a rail: Home, Approvals,
+// The studio's screens (ADR 0012), the way a developer platform keeps them in a rail: Home, Inbox,
 // Activity, Queue, then each project's context, Settings at the foot. It folds to icons with one
 // motion (the width eases, labels fade, icons stay put); on a narrow screen it opens as a drawer
 // (`onClose`), a true modal with its focus kept inside.
@@ -76,7 +76,7 @@ export function Sidebar({ slug, counts, projects, onGo, collapsed, onCollapse, o
         <ul className="space-y-0.5">
           <Item icon={<Home className="size-4" />} label="Home" active={slug === null} collapsed={fold} onClick={() => go(null)}
             badge={<Badge n={counts.needsYou} you dot={fold} />} said={counts.needsYou > 0 ? `${counts.needsYou} need you` : undefined} />
-          <Item icon={<Inbox className="size-4" />} label="Approvals" active={slug === APPROVALS_ROUTE} collapsed={fold} onClick={() => go(APPROVALS_ROUTE)}
+          <Item icon={<Inbox className="size-4" />} label="Inbox" active={slug === INBOX_ROUTE} collapsed={fold} onClick={() => go(INBOX_ROUTE)}
             badge={<Badge n={counts.inbox} you dot={fold} />} said={counts.inbox > 0 ? `${counts.inbox} to decide` : undefined} />
           <Item icon={<Activity className="size-4" />} label="Activity" active={slug === ACTIVITY_ROUTE} collapsed={fold} onClick={() => go(ACTIVITY_ROUTE)}
             badge={<Badge n={0} live={counts.running > 0} />} said={counts.running > 0 ? `${counts.running} running` : undefined} />

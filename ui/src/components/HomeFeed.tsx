@@ -4,7 +4,7 @@ import type { ReviewItem } from '../lib/api';
 import { greetingOf, notesOf, sinceSentence } from '../lib/briefing';
 import { useContexts } from '../lib/contextApi';
 import { rankNeedingYou, runningNow } from '../lib/feed';
-import { APPROVALS_ROUTE, contextRoute } from '../lib/hashRoute';
+import { INBOX_ROUTE, contextRoute } from '../lib/hashRoute';
 import { WHAT, routeOf, targetOf, withTitles } from '../lib/jobs';
 import { useLastVisit } from '../lib/lastVisit';
 import { useMe } from '../lib/useMe';
@@ -68,7 +68,7 @@ export function HomeFeed({ loaded, items, titles, isUnread, isReviewing, isHeld,
             <section aria-labelledby="needs-you">
               <h2 id="needs-you" className="mb-2 text-sm font-medium">Needs you <span className="font-normal text-fg-muted">· what matters most first</span></h2>
               <ul className={list}>
-                {proposals > 0 && <FeedRow mark={<Inbox className="size-4 text-run" aria-hidden />} title={`${proposals} proposed comment${proposals > 1 ? 's' : ''} to decide`} detail="Add each to your review, edited or not, or dismiss it" onOpen={() => onOpen(APPROVALS_ROUTE)} />}
+                {proposals > 0 && <FeedRow mark={<Inbox className="size-4 text-run" aria-hidden />} title={`${proposals} proposed comment${proposals > 1 ? 's' : ''} to decide`} detail="Add each to your review, edited or not, or dismiss it" onOpen={() => onOpen(INBOX_ROUTE)} />}
                 {failures.map((j) => <FeedRow key={j.slug} mark={<StatusMark state="failed" />} title={targetOf(j)} detail={`${j.failure?.title ?? 'Failed'} · ${WHAT[j.what]}`} onOpen={() => onOpen(routeOf(j))} />)}
                 {drafts.map((c) => <FeedRow key={c.project} mark={<Sparkles className="size-4 text-run" aria-hidden />} title={`A new context for ${c.project}`} detail="Read it and approve it: reviews use the approved one" onOpen={() => onOpen(contextRoute(c.project))} />)}
                 {/* Ranked across kinds, so every row says why it is there. */}

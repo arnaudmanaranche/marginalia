@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APPROVALS_ROUTE, JOBS_ROUTE, SETTINGS_ROUTE, contextRoute, criticalPathRoute, findingRoute, hrefOf, isReviewRoute, parseHash, versionRoute } from './hashRoute';
+import { INBOX_ROUTE, JOBS_ROUTE, SETTINGS_ROUTE, contextRoute, criticalPathRoute, findingRoute, hrefOf, isReviewRoute, parseHash, versionRoute } from './hashRoute';
 
 describe('hash route', () => {
   it('reads a page or a review', () => {
@@ -25,7 +25,7 @@ describe('hash route', () => {
 describe('isReviewRoute and hrefOf', () => {
   it('a review slug is a review; the pages and no route are not', () => {
     expect(isReviewRoute('back/feat-x')).toBe(true);
-    for (const page of [SETTINGS_ROUTE, APPROVALS_ROUTE, JOBS_ROUTE, contextRoute('webapp'), null]) expect(isReviewRoute(page)).toBe(false);
+    for (const page of [SETTINGS_ROUTE, INBOX_ROUTE, JOBS_ROUTE, contextRoute('webapp'), null]) expect(isReviewRoute(page)).toBe(false);
   });
   it('a link to no route is Home', () => {
     expect(hrefOf(null)).toBe('#/');

@@ -93,7 +93,7 @@ export function App() {
   const needsYou = useNeedsYou(items, isReviewing);
   // The Home tab says a number once it is the whole one.
   const waitingAll = needsYou.known ? needsYou.count : 0;
-  // The Approvals tab counts what Needs you counts: none of a review being sent, nor one being added.
+  // The Inbox tab counts what Needs you counts: none of a review being sent, nor one being added.
   const approvalCount = needsYou.proposals;
 
   const [theme] = useTheme();
