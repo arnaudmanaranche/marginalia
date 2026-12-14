@@ -25,8 +25,10 @@ const unverified = (findings: any[], err: any) => {
   return { findings: findings.map(mark), warnings: [`verification failed: ${why}`] };
 };
 
-// Chapters reviewed side by side, at most this many at once.
-const CONCURRENCY = 3;
+// Chapters reviewed side by side, at most this many at once: a map rarely has more (8 at most over
+// 223 reviews), so the chapter phase lasts about as long as its slowest chapter. The cap only holds
+// back an unusually long map.
+const CONCURRENCY = 8;
 
 // Marginalia's own review of someone else's MR, in stages a person can follow in the studio:
 // the bot gathers the context, one agent maps the change into chapters, one agent per chapter
