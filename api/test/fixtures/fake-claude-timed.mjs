@@ -11,7 +11,7 @@ const count = Number(process.env.FAKE_CHAPTERS);
 
 if (prompt.includes('Your stage: map the change')) {
   answer({
-    overview: { before: 'Six parts did nothing.', after: 'Six parts each do one thing.' },
+    overview: { before: 'The parts did nothing.', after: 'Each part does one thing.' },
     risk: { level: 'low', rationale: 'Contained.', factors: [], axes: ['verification', 'alignment', 'impact', 'rollback', 'detection'].map((axis) => ({ axis, level: 'low', note: 'Fine.' })), mitigations: [] },
     chapters: Array.from({ length: count }, (_, i) => ({ title: `Part ${i + 1}`, summary: `Adds part ${i + 1}.`, files: [`src/part-${i + 1}.mjs`], check: 'It works.' })),
   });

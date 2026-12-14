@@ -1,4 +1,4 @@
-// A review's chapters are read side by side: with a typical map (six chapters), the chapter phase
+// A review's chapters are read side by side: with the longest map seen (eight chapters), the chapter phase
 // takes about as long as one chapter, not one per round of a few. A fake `claude` that answers each
 // chapter after about a fixed time (fixtures/fake-claude-timed.mjs) stands in for the agents.
 import { test, after } from 'node:test';
@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { glMr } from './support/fixtures.mjs';
 
-const CHAPTERS = 6;
+const CHAPTERS = 8;
 const CHAPTER_MS = 800;
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -44,9 +44,9 @@ const { followRun } = await import('../dist/src/run-tracker.js');
 const { buildShape } = await import('../dist/src/findings.js');
 
 const project = { key: 'demo', encodedId: encodeURIComponent('group/demo'), worktreeDir: repo, repoPath: repo, reviewsDir: join(tmp, 'reviews') };
-const mr = glMr(8, { title: 'feat: six parts', description: 'Parts.', source_branch: 'feat/parts', target_branch: 'develop', project, web_url: null });
+const mr = glMr(8, { title: 'feat: eight parts', description: 'Parts.', source_branch: 'feat/parts', target_branch: 'develop', project, web_url: null });
 
-test('six chapters are reviewed side by side, in about the time of one', async () => {
+test('eight chapters are reviewed side by side, in about the time of one', async () => {
   const outputPath = join(project.reviewsDir, 'feat-parts.md');
   const run = await followRun(mr, { kind: 'review', command: 'marginalia', outputPath });
   const out = await stagedReview({ mr, run, outputPath, settings: null });
@@ -63,10 +63,13 @@ test('six chapters are reviewed side by side, in about the time of one', async (
   const parts = Array.from({ length: CHAPTERS }, (_, i) => i + 1);
   assert.deepEqual(data.findings, parts.map((n) => ({ id: `part-${n}`, severity: 'suggestion', title: `Part ${n} has no test`, body: 'No test.', path: `src/part-${n}.mjs`, line: 1, comment: 'A test would help.', proof: 'static' })));
   assert.deepEqual(data.tour, parts.map((n) => ({ title: `Part ${n}`, summary: `Adds part ${n}.\n\nVerified: Read it.`, files: [`src/part-${n}.mjs`], findings: [`part-${n}`] })));
-  assert.deepEqual(data.overview, { before: 'Six parts did nothing.', after: 'Six parts each do one thing.' });
+  assert.deepEqual(data.overview, { before: 'The parts did nothing.', after: 'Each part does one thing.' });
   assert.equal(buildShape({ markdown: out.content, findingsRaw: out.findingsRaw }).source, 'json');
   if (process.env.PERF_REPORT_OUT) await writeFile(process.env.PERF_REPORT_OUT, out.findingsRaw);
 
+  // Every chapter was being reviewed at once: at its start, none had ended yet.
+  const peak = Math.max(...chapters.map((s) => chapters.filter((o) => o.startedAt <= s.startedAt && o.endedAt > s.startedAt).length));
+  assert.equal(peak, CHAPTERS, `at most ${peak} chapters were reviewed at once`);
   // One round of chapters, plus the time to start the agents; two rounds or more is a bottleneck.
   assert.ok(phaseMs < CHAPTER_MS * 1.5, `the chapter phase took ${phaseMs} ms, ${(phaseMs / CHAPTER_MS).toFixed(2)} chapters long`);
 });
