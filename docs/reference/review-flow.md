@@ -47,7 +47,7 @@ Every review and triage is driven by the bot itself, in stages you follow live i
   where the branch left its target, the ticket (when Jira is configured), the conversation and
   the last report. One agent **maps** the change: before/after, risk, and chapters (one idea
   each, core first, tests and generated files last). Then one agent **per chapter** reviews it,
-  three at a time, reading the repo's own rules (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING`,
+  all side by side (up to eight at once), reading the repo's own rules (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING`,
   `docs/adr`, and `.claude/agents/code-reviewer.md` as its checklist) and loading the review
   lenses its files call for (the built-in skills and the team's, with the Skill tool). The bot merges their
   findings by rule: duplicates dropped, stable ids, the verdict from the severities. A chapter

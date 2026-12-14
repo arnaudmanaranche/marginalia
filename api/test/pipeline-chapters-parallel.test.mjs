@@ -1,6 +1,6 @@
 // A review's chapters are read side by side: with a typical map (six chapters), the chapter phase
 // takes about as long as one chapter, not one per round of a few. A fake `claude` that answers each
-// chapter after a fixed time (fixtures/fake-claude-timed.mjs) stands in for the agents.
+// chapter after about a fixed time (fixtures/fake-claude-timed.mjs) stands in for the agents.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { git as gitIn } from './support/git-repo.mjs';
@@ -57,10 +57,14 @@ test('six chapters are reviewed side by side, in about the time of one', async (
   const phaseMs = Math.max(...chapters.map((s) => Date.parse(s.endedAt))) - Math.min(...chapters.map((s) => Date.parse(s.startedAt)));
   console.log(`chapter phase: ${phaseMs} ms for ${CHAPTERS} chapters of ${CHAPTER_MS} ms each (${(phaseMs / CHAPTER_MS).toFixed(2)}x one chapter)`);
 
-  // Every chapter's finding is in the report, in chapter order.
-  const shape = buildShape({ markdown: out.content, findingsRaw: out.findingsRaw });
-  assert.deepEqual(shape.findings.map((f) => f.id), Array.from({ length: CHAPTERS }, (_, i) => `part-${i + 1}`));
-  assert.deepEqual(shape.tour.map((s) => s.findingIds), Array.from({ length: CHAPTERS }, (_, i) => [`part-${i + 1}`]));
+  // The chapters finish in reverse order; the report still holds every chapter and finding whole, in
+  // chapter order, as a review of one chapter at a time would.
+  const data = JSON.parse(out.findingsRaw);
+  const parts = Array.from({ length: CHAPTERS }, (_, i) => i + 1);
+  assert.deepEqual(data.findings, parts.map((n) => ({ id: `part-${n}`, severity: 'suggestion', title: `Part ${n} has no test`, body: 'No test.', path: `src/part-${n}.mjs`, line: 1, comment: 'A test would help.', proof: 'static' })));
+  assert.deepEqual(data.tour, parts.map((n) => ({ title: `Part ${n}`, summary: `Adds part ${n}.\n\nVerified: Read it.`, files: [`src/part-${n}.mjs`], findings: [`part-${n}`] })));
+  assert.deepEqual(data.overview, { before: 'Six parts did nothing.', after: 'Six parts each do one thing.' });
+  assert.equal(buildShape({ markdown: out.content, findingsRaw: out.findingsRaw }).source, 'json');
   if (process.env.PERF_REPORT_OUT) await writeFile(process.env.PERF_REPORT_OUT, out.findingsRaw);
 
   // One round of chapters, plus the time to start the agents; two rounds or more is a bottleneck.
