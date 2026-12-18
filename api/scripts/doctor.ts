@@ -41,7 +41,7 @@ export async function runDoctor(argv: string[] = process.argv.slice(2)) {
   const { PROJECTS, projectByKey } = projectsMod;
 
   console.log('Environment');
-  Number(process.versions.node.split('.')[0]) >= 22 ? ok(`Node ${process.versions.node}`) : bad(`Node ${process.versions.node}`, 'Node 22+ required (nvm use)');
+  (([maj, min]) => maj > 22 || (maj === 22 && min >= 22))(process.versions.node.split('.').map(Number)) ? ok(`Node ${process.versions.node}`) : bad(`Node ${process.versions.node}`, 'Node 22.22 or later required (nvm use)');
   const configFile = join(cfg.DATA_DIR, 'config.json');
   if (cfg.FILE_CONFIG) ok(`Config: ${configFile}`);
   else if (findCloneRoot(cfg.ROOT)) ok(`Config: ${join(findCloneRoot(cfg.ROOT) as string, '.env')} (single project; \`marginalia migrate\` converts it to config.json)`);
