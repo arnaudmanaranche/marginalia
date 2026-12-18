@@ -35,4 +35,4 @@ Review by exception: the agent proposes, the human decides. Do not add text or c
 
 ## Verification
 
-A change to the UI is checked in a running studio. `npm run typecheck`, `npm test` and the Storybook build pass before a commit. Studio changes need the UI build before the server shows them.
+A change to the UI is checked in a running studio. `npm run test:ui`, `npm run studio:build` (type-checks the studio) and the Storybook build (`npm --workspace ui run build-storybook`) pass before a commit. Studio changes need the UI build before the server shows them.

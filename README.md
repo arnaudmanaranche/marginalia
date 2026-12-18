@@ -56,7 +56,7 @@ Linux, `service install` prints the `pm2` commands.
 
 ## Requirements
 
-- Node.js 22+ (`nvm use` picks the tested one from `.nvmrc`)
+- Node.js 22.22 or later (`engines` in `package.json`; `nvm use` picks the tested one from `.nvmrc`)
 - The `claude` CLI installed, on `PATH` (or set `CLAUDE_BIN`), and **logged
   into your claude.ai account** (`claude login`) rather than only configured
   with `ANTHROPIC_API_KEY` — the review command needs the account's GitLab and
@@ -88,11 +88,14 @@ the bot and the studio work without them):
 
 ## Installation
 
+`npm run setup` (see Quickstart) does all of this for you. By hand, from the clone:
+
 ```bash
-cd ~/marginalia
 npm install
+npm run studio:build          # the studio the server shows; `npm start` does not build it
 cp api/.env.example .env      # a clone keeps its .env at the repo root
-# edit .env: GITLAB_PROJECT_ID, GITLAB_TOKEN, GITLAB_USERNAME, REPO_LOCAL_PATH
+# edit .env: GITLAB_BASE_URL, GITLAB_PROJECT_ID, GITLAB_TOKEN, GITLAB_USERNAME, REPO_LOCAL_PATH
+npm run doctor                # checks the result
 ```
 
 ## Running
