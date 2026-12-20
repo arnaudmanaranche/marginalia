@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RunStage, RunSummary } from './api';
-import { duration, runHeadline, runToFlag, stageTime } from './runs';
+import { duration, earlierRun, runHeadline, runLabel, runToFlag, stageTime } from './runs';
 
 const stage = (id: string, state: RunStage['state'], over: Partial<RunStage> = {}): RunStage => ({ id, label: `Do ${id}`, state, startedAt: null, endedAt: null, ...over });
 const run = (over: Partial<RunSummary> = {}): RunSummary => ({
@@ -61,5 +61,17 @@ describe('runToFlag', () => {
 
   it('lets a skipped run go: it is tried again on the next poll', () => {
     expect(runToFlag([run({ outcome: 'skipped', startedAt: '2026-10-28T11:00:00Z' })], '2026-10-28T09:00:00Z')).toBeNull();
+  });
+});
+
+describe('the history of runs', () => {
+  const done = run({ outcome: 'reviewed', endedAt: '2026-10-28T10:02:05Z', cost: { usd: 0.184, turns: 14, outputTokens: 6200 } });
+  it('says one run in a line: what, how it ended, how long, what it cost', () => {
+    expect(runLabel(done, now)).toMatch(/ · Review · Finished · 2m 05s · \$0\.18$/);
+    expect(runLabel(run({ kind: 'triage', outcome: 'failed', endedAt: '2026-10-28T10:00:30Z' }), now)).toMatch(/ · Replies · Failed · 30s$/);
+  });
+  it('opens an earlier run quietly, even a failed one', () => {
+    expect(earlierRun(run({ outcome: 'failed', endedAt: '2026-10-28T10:00:30Z' }), now)).toMatchObject({ tone: 'neutral', detail: 'Failed after 30s.' });
+    expect(earlierRun(done, now).detail).toBe('Took 2m 05s · $0.18.');
   });
 });

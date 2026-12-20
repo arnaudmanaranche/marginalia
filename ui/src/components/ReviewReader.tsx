@@ -45,14 +45,15 @@ export function ReviewReader({ item, review: currentReview, reviewError, onRetry
   const markdown = historyKnown ? content?.markdown ?? null : null;
   const shape = content?.shape ?? null;
   const { rerunning, rerun } = useRerun(item, live);
-  // What the bot is doing on this MR, while it does it: a passing activity log, gone once the run
-  // ends. Only a run that failed stays, for what to do about it.
+  // What the bot does on this MR, while it does it, and the history of its runs once they end: the
+  // panel stays, folded, for as long as the bot kept a run to show.
   // A held MR (GLOSSARY: Hold) has no run coming: it says why instead of a run panel.
   const held = item?.awaiting === 'held';
   const awaiting = item?.awaiting === 'held' ? null : item?.awaiting ?? null;
-  const runs = useRuns(item?.tracked ? item.slug : null);
+  // Any review, tracked or not: a merged or closed MR keeps the runs the bot made on it.
+  const runs = useRuns(item?.slug ?? null);
   const flagged = runToFlag(runs, item?.reviewedAt);
-  const runPanel = item && (awaiting || live || flagged)
+  const runPanel = item && (awaiting || live || flagged || runs?.length)
     ? <RunPanel key={item.slug} slug={item.slug} awaiting={awaiting} failure={item.failure ?? null} collapsible={!awaiting && !live} defaultOpen={Boolean(awaiting || live)} liveRunId={live?.runId ?? null} />
     : null;
   const draftCount = item ? postedFor(posted, item.slug).filter((p) => p.state === 'draft').length : 0;
