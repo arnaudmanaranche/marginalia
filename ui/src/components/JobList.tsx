@@ -16,10 +16,9 @@ export function JobList({ jobs, showProject, onOpen }: { jobs: Job[]; showProjec
   const options = FILTERS.map((f) => ({ ...f, count: f.id === 'all' ? undefined : jobs.filter((j) => matches(j, f.id)).length }));
   return (
     <div className="mt-6">
-      {/* The counts are jobs (one run on one MR), not the queue's tasks, not what still needs you: said in the tip. */}
-      <div className="w-fit" data-tip={`Counts over the last ${jobs.length} jobs, failures since retried included`}>
-        <Segmented label="Show jobs" options={options} value={filter} onChange={setFilter} />
-      </div>
+      <Segmented label="Show jobs" options={options} value={filter} onChange={setFilter} />
+      {/* The counts are jobs (one run on one MR) over this window, retried failures included: not the queue's tasks, not what still needs you. */}
+      <p className="mt-2 text-xs text-fg-muted">Counts over the last {jobs.length} jobs, failures since retried included.</p>
       {shown.length === 0 ? (
         <p className="mt-6 text-sm text-fg-muted">No {FILTERS.find((f) => f.id === filter)?.label.toLowerCase()} job among the last {jobs.length}.</p>
       ) : byDay(jobs).map(({ day, jobs: those }) => ({ day, rows: collapseRepeats(those).filter((r) => matches(r.job, filter)) })).filter((d) => d.rows.length).map(({ day, rows }) => (

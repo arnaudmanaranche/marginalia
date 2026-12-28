@@ -3,17 +3,35 @@
 const ID = /-?[0-9a-f]{32}$/i;
 const SITES: Record<string, string> = { 'notion.com': 'Notion', 'notion.so': 'Notion', 'atlassian.net': 'Confluence' };
 
+function decoded(segment: string) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
 function nameOf(kind: string, ref: string) {
   if (!/^https?:\/\//.test(ref)) return kind;
-  const url = new URL(ref);
+  // The contract takes any string: a broken address must not take the page down.
+  const url = URL.parse(ref);
+  if (!url) return kind;
   const host = url.hostname.replace(/^www\./, '');
   const site = Object.entries(SITES).find(([domain]) => host === domain || host.endsWith(`.${domain}`))?.[1];
   if (!site) return host;
-  const title = (url.pathname.split('/').pop() ?? '').replace(ID, '').replace(/[-+]+/g, ' ').trim();
+  const title = decoded(url.pathname.split('/').pop() ?? '').replace(ID, '').replace(/[-+]+/g, ' ').trim();
   return title && !/^\d+$/.test(title) ? title : `${site} ${kind}`;
 }
 
 export function sourceLabels(sources: { kind: string; ref: string }[]) {
   const names = sources.map((s) => nameOf(s.kind, s.ref));
-  return names.map((name, i) => (names.indexOf(name) === names.lastIndexOf(name) ? name : `${name} ${names.slice(0, i + 1).filter((n) => n === name).length}`));
+  // A number is skipped when a page is really called that.
+  const used = new Set(names.filter((name) => names.indexOf(name) === names.lastIndexOf(name)));
+  return names.map((name) => {
+    if (names.indexOf(name) === names.lastIndexOf(name)) return name;
+    let n = 1;
+    while (used.has(`${name} ${n}`)) n += 1;
+    used.add(`${name} ${n}`);
+    return `${name} ${n}`;
+  });
 }

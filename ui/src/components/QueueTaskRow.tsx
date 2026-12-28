@@ -9,6 +9,8 @@ import { StatusMark, markOf } from './ds/StatusMark';
 
 const clock = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '–');
 const money = (usd: number) => `$${usd.toFixed(2)}`;
+// What comes before the facts on a line ends once, whether or not the bot punctuated it.
+const sentence = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`);
 // An Understand job leads to the context it learned, any other to its review.
 const routeOfJob = (j: TaskJob) => (j.slug.endsWith('/_context') ? `context:${j.slug.slice(0, -'/_context'.length)}` : j.slug);
 
@@ -35,8 +37,8 @@ export function QueueTaskRow({ task, now, estimate, slot, open, onToggle, onOpen
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium">{task.label}</span>
           <span className="block truncate text-xs text-fg-muted">
-            {task.status === 'running' && task.detail ? <span className="text-run-ink">{task.detail}. </span> : null}
-            {task.status === 'failed' && task.error ? <span className="text-fail">{task.error}. </span> : null}
+            {task.status === 'running' && task.detail ? <span className="text-run-ink">{sentence(task.detail)} </span> : null}
+            {task.status === 'failed' && task.error ? <span className="text-fail">{sentence(task.error)} </span> : null}
             {facts}
           </span>
           {task.status === 'running' && (
