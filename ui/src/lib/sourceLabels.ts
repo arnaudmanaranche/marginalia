@@ -11,10 +11,19 @@ function decoded(segment: string) {
   }
 }
 
+// Not URL.parse: some browsers the build targets do not have it.
+function parsed(ref: string) {
+  try {
+    return new URL(ref);
+  } catch {
+    return null;
+  }
+}
+
 function nameOf(kind: string, ref: string) {
   if (!/^https?:\/\//.test(ref)) return kind;
   // The contract takes any string: a broken address must not take the page down.
-  const url = URL.parse(ref);
+  const url = parsed(ref);
   if (!url) return kind;
   const host = url.hostname.replace(/^www\./, '');
   const site = Object.entries(SITES).find(([domain]) => host === domain || host.endsWith(`.${domain}`))?.[1];
