@@ -21,7 +21,7 @@ export const FILTERS: { id: JobFilter; label: string }[] = [
   { id: 'running', label: 'Running' },
   { id: 'failed', label: 'Failed' },
   { id: 'review', label: 'Reviews' },
-  { id: 'own', label: 'Own' },
+  { id: 'own', label: 'Own reviews' },
   { id: 'understand', label: 'Learning' },
 ];
 

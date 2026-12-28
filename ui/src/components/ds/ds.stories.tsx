@@ -27,7 +27,7 @@ export const Chips: Story = { render: () => <div className="flex flex-col gap-2"
 export const Pills: Story = {
   render: () => (
     <div className="flex flex-wrap gap-2">
-      <LivePill tone="run" label="Running" detail="2m 19s" live />
+      <LivePill tone="run" label="Running" detail="2m 19s" />
       <LivePill tone="ok" label="Done" detail="36s" />
       <LivePill tone="fail" label="Failed" />
       <LivePill tone="warn" label="Retrying" />
@@ -38,7 +38,7 @@ export const Pills: Story = {
 export const PanelWithTimeline: Story = {
   render: () => (
     <Panel className="max-w-md">
-      <PanelHeader title="Reviewing !4047" meta="/code-review · step 3 of 4" aside={<LivePill tone="run" label="Running" detail="1m 02s" live />} />
+      <PanelHeader title="Reviewing !4047" meta="/code-review · step 3 of 4" aside={<LivePill tone="run" label="Running" detail="1m 02s" />} />
       <div className="border-t border-line px-4 py-4">
         <Timeline label="Example">
           <TimelineItem mark={<StatusMark state="done" />} walked aside="2s">Check out the MR branch</TimelineItem>
@@ -60,7 +60,7 @@ export const Spans: Story = {
   ),
 };
 export const Segments: Story = {
-  render: () => <Segmented label="Show jobs" value="all" onChange={() => {}} options={[{ id: 'all', label: 'All' }, { id: 'running', label: 'Running', count: 1 }, { id: 'failed', label: 'Failed', count: 4 }]} />,
+  render: () => <Segmented label="Show jobs" value="all" onChange={() => {}} options={[{ id: 'all', label: 'All' }, { id: 'running', label: 'Running' }, { id: 'failed', label: 'Failed' }]} />,
 };
 export const Chips2: Story = {
   name: 'Facts',

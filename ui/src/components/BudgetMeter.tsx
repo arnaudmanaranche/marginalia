@@ -35,23 +35,23 @@ export function BudgetMeter({ budget, className }: { budget: Budget; className?:
           </span>
         )}
         <span className="shrink-0 text-xs whitespace-nowrap text-fg-muted tabular-nums">
-          {budget.over ? <span className="font-medium text-fail">Reached</span> : budget.leftUsd === null ? 'No daily limit' : `${money(budget.leftUsd)} left`}
+          {budget.over ? <span className="font-medium text-fail">Reached</span> : budget.leftUsd === null ? 'No daily limit' : null}
         </span>
         {more && <ChevronDown className={cn('size-3.5 shrink-0 text-fg-subtle transition-transform duration-200 group-hover:text-fg motion-reduce:transition-none', open && 'rotate-180')} aria-hidden />}
       </button>
-      {budget.over && <p className="mt-1.5 text-xs text-fail">Automatic reviews and triages wait until midnight. A mention, or Run again on a review, still runs.</p>}
+      {budget.over && <p className="mt-1.5 text-xs text-fail">Automatic reviews resume at midnight.</p>}
       <AnimatePresence initial={false}>
         {open && (
           <m.div {...unfold} className="overflow-hidden">
             <dl className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-xs">
-              <dt className="sr-only">Runs today</dt>
-              <dd className="tabular-nums text-fg-muted">{budget.runs} run{budget.runs === 1 ? '' : 's'}, resets at midnight</dd>
-              <dt className="sr-only">By kind of run</dt>
+              <dt className="sr-only">Jobs today</dt>
+              <dd className="tabular-nums text-fg-muted" title="Resets at midnight">{budget.runs} job{budget.runs === 1 ? '' : 's'}</dd>
+              <dt className="sr-only">By kind of job</dt>
               {budget.byKind.map((k) => <dd key={k.kind} className="tabular-nums"><span className="text-fg-muted">{kindLabel(k.kind)}</span> {money(k.usd)}</dd>)}
               <dt className="sr-only">The MRs that cost the most</dt>
               {top.map((mr) => (
-                <dd key={`${mr.project}!${mr.iid}`} className="tabular-nums" title={`${mr.runs} run${mr.runs === 1 ? '' : 's'} on this MR today`}>
-                  <span className="font-mono text-[11px] text-fg-muted">{mr.project} !{mr.iid}</span> {money(mr.usd)}
+                <dd key={`${mr.project}!${mr.iid}`} className="tabular-nums" title={`${mr.runs} job${mr.runs === 1 ? '' : 's'} on this MR today`}>
+                  <span className="text-fg-muted">{mr.project} !{mr.iid}</span> {money(mr.usd)}
                 </dd>
               ))}
             </dl>

@@ -5,7 +5,6 @@ import { threadsForFile } from '../lib/threads';
 import { cn } from '../lib/utils';
 import { useFlash } from '../lib/useFlash';
 import { scrollInPane, type Focus } from '../lib/tourFocus';
-import { Badge } from './ui/Badge';
 import { ThreadCard, ThreadRow } from './ThreadRow';
 import { SeverityBadge } from './ds/Severity';
 
@@ -23,7 +22,6 @@ export function DiffFileView({ file, findings, threads, defaultOpen, focus, jump
   const mine = findings.filter((f) => f.path === file.path);
   const shown = all ? file.lines : file.lines.slice(0, PREVIEW_LINES);
   const { byLine, loose } = useMemo(() => threadsForFile(file, threads), [file, threads]);
-  const threadCount = threads.filter((t) => t.path === file.path || t.path === file.oldPath).length;
 
   // A click on this file's chip in the strip above: open it and bring it into view.
   const jumped = useRef(0);
@@ -61,13 +59,11 @@ export function DiffFileView({ file, findings, threads, defaultOpen, focus, jump
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2 bg-strip px-3 py-2 text-left text-xs">
         {open ? <ChevronDown className="size-3.5 shrink-0" aria-hidden /> : <ChevronRight className="size-3.5 shrink-0" aria-hidden />}
         <code className="min-w-0 flex-1 break-all">{file.path}</code>
-        {mine.length > 0 && <Badge tone="warning">{mine.length}</Badge>}
-        {threadCount > 0 && <Badge tone="violet" title="Threads on GitLab">{threadCount}</Badge>}
         <span className="shrink-0 font-mono text-ok-ink">+{file.additions}</span>
         <span className="shrink-0 font-mono text-fail">-{file.deletions}</span>
       </button>
       {open && (file.omitted ? (
-        <p className="px-3 py-2 text-xs text-fg-muted">GitLab left this diff out (too large or collapsed). Open it in GitLab.</p>
+        <p className="px-3 py-2 text-xs text-fg-muted">Diff too large. Open it in GitLab.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse font-mono text-xs leading-5">
@@ -89,9 +85,9 @@ export function DiffFileView({ file, findings, threads, defaultOpen, focus, jump
                       onKeyDown={(e) => { if (e.key === 'Enter') onSelectFinding(f.id); }}
                       className="cursor-pointer"
                     >
-                      <td colSpan={3} className={cn('border-y border-warn/50 bg-warn/5 px-3 py-1.5 font-sans text-sm transition-colors hover:bg-warn/10', flashed === f.id && 'bg-run/20 ring-2 ring-inset ring-run')}>
+                      <td colSpan={3} className={cn('bg-warn/5 px-3 py-1.5 font-sans text-sm transition-colors hover:bg-warn/10', flashed === f.id && 'bg-run/20 ring-2 ring-inset ring-run')}>
                         <SeverityBadge level={f.severity} className="mr-2" />
-                        <span className={cn('font-medium')}>{f.title}</span>
+                        <span className="font-medium">{f.title}</span>
                       </td>
                     </tr>
                   ))}
@@ -102,7 +98,7 @@ export function DiffFileView({ file, findings, threads, defaultOpen, focus, jump
           </table>
           {loose.length > 0 && (
             <div className="space-y-2 border-t border-line p-3">
-              <p className="text-xs text-fg-muted">Threads on this file whose line is not in this diff</p>
+              <p className="text-xs text-fg-muted">Comments on other lines</p>
               {loose.map((t) => <ThreadCard key={t.id} thread={t} showPlace flash={flashed === t.id} />)}
             </div>
           )}

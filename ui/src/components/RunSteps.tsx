@@ -15,7 +15,7 @@ export function RunSteps({ steps, stages, startedAt, running, total }: { steps: 
     const el = box.current;
     if (el && running && pinned.current) el.scrollTop = el.scrollHeight;
   }, [steps.length, running]);
-  if (!steps.length) return <p className="text-sm text-fg-muted">{running ? 'No step yet: the agent is starting.' : 'This run took no step.'}</p>;
+  if (!steps.length) return <p className="text-sm text-fg-muted">{running ? 'Starting…' : 'No steps'}</p>;
   const label = (id: string | null) => stages.find((s) => s.id === id)?.label ?? 'Before the first stage';
   const t0 = new Date(startedAt).getTime();
   return (
@@ -28,7 +28,7 @@ export function RunSteps({ steps, stages, startedAt, running, total }: { steps: 
           const el = e.currentTarget;
           pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
         }}
-        className="max-h-96 overflow-y-auto rounded-lg border border-line bg-canvas py-1 font-mono text-xs leading-5"
+        className="max-h-96 overflow-y-auto rounded-lg bg-canvas py-1 font-mono text-xs leading-5"
       >
         {steps.map((s, i) => (
           <Fragment key={i}>
@@ -44,7 +44,7 @@ export function RunSteps({ steps, stages, startedAt, running, total }: { steps: 
           </Fragment>
         ))}
       </ol>
-      {total > steps.length && <p className="mt-1 text-xs text-fg-muted">{total - steps.length} later steps were not kept (a run keeps its first {steps.length}).</p>}
+      {total > steps.length && <p className="mt-1 text-xs text-fg-muted">{total - steps.length} later steps not kept</p>}
     </>
   );
 }

@@ -17,11 +17,11 @@ export function marksOf(recap: Recap | null): Map<string, RecapMark> {
   if (!recap) return marks;
   for (const c of recap.comments) {
     const words = STANDING_WORDS[c.standing];
-    const rests = ['Your comment', ...signalWords(c)].join(' · ');
+    const rests = ['Your comment', ...signalWords(c)].join(', ');
     marks.set(c.findingId, { label: words.label, tone: words.tone, title: c.disagreement ? `${rests}. ${DISAGREEMENT}.` : rests });
   }
   for (const f of recap.newFindings) {
-    const where = f.onChangedCode === true ? ', on code changed since' : f.onChangedCode === false ? ', on older code the bot only raised now' : '';
+    const where = f.onChangedCode === true ? ', on code changed since' : f.onChangedCode === false ? ', on unchanged code' : '';
     marks.set(f.id, { label: 'new', tone: 'info', title: `New${where}` });
   }
   for (const p of recap.reworded) marks.set(p.now.id, { label: 'reworded?', tone: 'neutral', title: `Probably an earlier finding: ${p.was.title}` });

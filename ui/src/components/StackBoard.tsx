@@ -3,13 +3,12 @@ import { AlertOctagon, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, Gi
 import type { CrossFinding, ReviewItem, Stack, StackLayer } from '../lib/api';
 import { cn } from '../lib/utils';
 import { Badge } from './ui/Badge';
-import type { BadgeTone } from './ui/badgeStyles';
 import { hrefOf } from '../lib/hashRoute';
 
-const KIND: Record<CrossFinding['kind'], { label: string; tone: BadgeTone }> = {
-  'settled-later': { label: 'Settled in a later layer', tone: 'neutral' },
-  'belongs-lower': { label: 'Belongs in a lower layer', tone: 'danger' },
-  'assumes-upper': { label: 'Assumes a later layer', tone: 'info' },
+const KIND: Record<CrossFinding['kind'], string> = {
+  'settled-later': 'Settled in a later layer',
+  'belongs-lower': 'Belongs in a lower layer',
+  'assumes-upper': 'Assumes a later layer',
 };
 
 interface Row {
@@ -93,7 +92,7 @@ export function StackBoard({ stack, items, current, isPosted, onSelect }: {
       {current.stale && (
         <p role="status" className="mt-2 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
           <RefreshCw className="size-3.5 shrink-0" aria-hidden />
-          This review predates new commits on this layer or the one below. It is re-run on the next poll, lower layers first.
+          This review predates new commits on this layer or the one below. It runs again at the next check.
         </p>
       )}
 
@@ -104,7 +103,7 @@ export function StackBoard({ stack, items, current, isPosted, onSelect }: {
             const slug = slugOf(other);
             return (
               <li key={i} className="flex gap-3">
-                <Badge tone={KIND[c.kind].tone} className="h-fit shrink-0">{KIND[c.kind].label}</Badge>
+                {c.kind === 'belongs-lower' ? <Badge tone="danger" className="h-fit shrink-0">{KIND[c.kind]}</Badge> : <span className="shrink-0 text-xs text-fg-muted">{KIND[c.kind]}</span>}
                 <div className="min-w-0 flex-1">
                   <p className={cn('break-words [overflow-wrap:anywhere]', c.kind === 'settled-later' && 'text-fg-muted')}>{c.text}</p>
                   {other !== null && (

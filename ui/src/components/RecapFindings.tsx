@@ -27,7 +27,7 @@ export function RecapFindings({ recap }: { recap: Pick<Recap, 'newFindings' | 'r
           {changed.length > 0 && <List findings={changed} />}
           {older.length > 0 && (
             <details className="mt-1">
-              <summary className="cursor-pointer text-fg-muted">On older code the bot only raised now ({older.length})</summary>
+              <summary className="cursor-pointer text-fg-muted">New on unchanged code ({older.length})</summary>
               <div className="mt-1"><List findings={older} /></div>
             </details>
           )}

@@ -27,7 +27,7 @@ describe('the recap panel', () => {
   it('puts new findings on changed code first and folds the older ones away', () => {
     render(<RecapPanel recap={recapFixture()} />);
     expect(screen.getByText('A race in the queue')).toBeTruthy();
-    const older = screen.getByText(/On older code the bot only raised now \(1\)/).closest('details')!;
+    const older = screen.getByText(/New on unchanged code \(1\)/).closest('details')!;
     expect(older.open).toBe(false);
   });
 
@@ -47,7 +47,7 @@ describe('the recap panel', () => {
   it('says it cannot tell what changed, and does not claim older code, when the version is gone', () => {
     render(<RecapPanel recap={recapFixture({ mr: null, newFindings: [recapFinding({ onChangedCode: null })] })} />);
     expect(screen.getByText(/cannot be told/)).toBeTruthy();
-    expect(screen.queryByText(/On older code/)).toBeNull();
+    expect(screen.queryByText(/on unchanged code/)).toBeNull();
   });
 
   it('asks about a reworded finding as a pair, never as new', () => {
@@ -70,7 +70,7 @@ describe('the recap notice', () => {
   it('says a recap could not be read, with the reason and a way to ask again', () => {
     const retry = vi.fn();
     render(<RecapNotice loading={false} error="gitlab said no" retry={retry} />);
-    expect(screen.getByRole('alert').textContent).toMatch(/could not be read \(gitlab said no\)/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Could not load what changed \(gitlab said no\)/);
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(retry).toHaveBeenCalledOnce();
   });

@@ -8,7 +8,7 @@ import { VerdictBadge } from './VerdictBadge';
 import type { PalettePage } from '../lib/palettePages';
 
 // What kind of work a review is, when it is not a review of someone's MR: one MR can have both (GLOSSARY).
-const KIND: Partial<Record<ReviewItem['kind'], string>> = { own: 'Own review', comments: 'Triage' };
+const KIND: Partial<Record<ReviewItem['kind'], string>> = { own: 'Own review', comments: 'Replies' };
 
 const ITEM = 'touch-target flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm aria-selected:bg-sunken';
 const GROUP = '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-fg-muted';
@@ -36,17 +36,17 @@ export function CommandPalette({ open, setOpen, items, pages, onSelect }: { open
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Go to a screen or a review" className="w-full max-w-xl" onClick={(e) => e.stopPropagation()}>
       <Command
         label="Go to a screen or a review"
-        className="w-full overflow-hidden rounded-xl border border-line bg-surface shadow-2xl transition-shadow focus-within:border-run focus-within:ring-2 focus-within:ring-run/40 dark:focus-within:border-run"
+        className="w-full overflow-hidden rounded-xl border border-line bg-surface shadow-2xl focus-within:border-run dark:focus-within:border-run"
         onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
       >
-        <Command.Input placeholder="Screen, project, MR, title, branch, author…" className="w-full border-b border-line bg-transparent px-4 py-3 text-sm outline-none" />
+        <Command.Input placeholder="Search screens and reviews" className="w-full border-b border-line bg-transparent px-4 py-3 text-sm outline-none" />
         <Command.List className="max-h-80 overflow-y-auto p-2">
           <Command.Empty className="px-3 py-6 text-center text-sm text-fg-muted">No results</Command.Empty>
           <Command.Group heading="Go to" className={GROUP}>
             {pages.map((p) => (
-              <Command.Item key={p.route ?? 'home'} value={`page ${p.label}`} keywords={p.keywords} onSelect={() => { onSelect(p.route); setOpen(false); }} className={ITEM}>
+              <Command.Item key={p.route ?? 'home'} value={`page ${p.label}`} keywords={p.keywords} onSelect={() => { onSelect(p.route); setOpen(false); }} title={p.hint} className={ITEM}>
                 <ArrowRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{p.label}<span className="ml-2 text-xs text-fg-muted">{p.hint}</span></span>
+                <span className="min-w-0 flex-1 truncate">{p.label}</span>
               </Command.Item>
             ))}
           </Command.Group>
@@ -63,8 +63,8 @@ export function CommandPalette({ open, setOpen, items, pages, onSelect }: { open
             >
               <FileText className="size-4 shrink-0 text-fg-subtle" />
               <span className="min-w-0 flex-1 truncate">{it.iid ? <span className="mr-2 font-mono text-xs text-fg-muted">!{it.iid}</span> : null}{it.title}</span>
-              {KIND[it.kind] && <span className="shrink-0 rounded-md bg-sunken px-1.5 text-xs text-fg-muted">{KIND[it.kind]}</span>}
-              {it.kind !== 'comments' && <VerdictBadge verdict={it.verdict} />}
+              {KIND[it.kind] && <span className="shrink-0 text-xs text-fg-muted">{KIND[it.kind]}</span>}
+              {it.kind !== 'comments' && it.verdict === 'REQUEST_CHANGES' && <VerdictBadge verdict={it.verdict} />}
             </Command.Item>
           ))}
           </Command.Group>

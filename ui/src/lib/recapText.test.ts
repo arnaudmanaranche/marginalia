@@ -19,7 +19,7 @@ describe('the recap sentences', () => {
   });
 
   it('says it cannot tell what changed, instead of guessing, when the version is gone', () => {
-    expect(mrSentence(null)).toMatch(/cannot be told.*no longer on GitLab/);
+    expect(mrSentence(null)).toMatch(/cannot be told.*gone from GitLab/);
   });
 
   it('is quiet when there is nothing of mine, nothing new and nothing reworded', () => {

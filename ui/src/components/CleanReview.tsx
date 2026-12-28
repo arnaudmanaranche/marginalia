@@ -11,9 +11,9 @@ export function CleanReview({ chapters }: { chapters: TourStop[] }) {
     <div className="mx-auto w-full max-w-[80ch] space-y-3">
       <p className="flex items-center gap-2 px-1 text-sm text-fg-muted">
         <CheckCircle2 className="size-4 text-emerald-500" aria-hidden />
-        Nothing to comment on. The bot read {chapters.length === 1 ? 'the one chapter' : `all ${chapters.length} chapters`} and found nothing to raise.
+        No comments
       </p>
-      <CollapsibleCard id="chapters" title={`What it read (${chapters.length})`} open={open} onOpenChange={setOpen}>
+      <CollapsibleCard id="chapters" title="Chapters" open={open} onOpenChange={setOpen}>
         <ol className="space-y-4 text-sm">
           {chapters.map((c, i) => (
             <li key={c.id}>

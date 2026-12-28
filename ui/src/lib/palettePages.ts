@@ -6,14 +6,14 @@ export interface PalettePage { label: string; hint: string; route: string | null
 
 export function palettePages(projects: { key: string }[]): PalettePage[] {
   return [
-    { label: 'Home', hint: 'What changed, what needs you, the bot today', route: null, keywords: ['home', 'briefing', 'needs you'] },
-    { label: 'Activity', hint: 'Every job the bot ran, by day', route: ACTIVITY_ROUTE, keywords: ['activity', 'jobs', 'runs', 'history', 'failed'] },
-    { label: 'Queue', hint: 'What runs, what comes next, what ended', route: QUEUE_ROUTE, keywords: ['queue', 'tasks', 'workers', 'poll', 'budget'] },
-    { label: 'Inbox', hint: 'Proposed comments waiting for your decision', route: INBOX_ROUTE, keywords: ['inbox', 'approvals', 'proposals', 'comments'] },
-    { label: 'Settings', hint: 'Budget, polling, projects', route: SETTINGS_ROUTE, keywords: ['settings', 'budget', 'poll', 'projects', 'preferences'] },
+    { label: 'Home', hint: 'What needs you', route: null, keywords: ['home', 'briefing', 'needs you'] },
+    { label: 'Activity', hint: 'Past jobs', route: ACTIVITY_ROUTE, keywords: ['activity', 'jobs', 'runs', 'history', 'failed'] },
+    { label: 'Queue', hint: 'Jobs running and waiting, and the budget', route: QUEUE_ROUTE, keywords: ['queue', 'tasks', 'workers', 'poll', 'budget'] },
+    { label: 'Inbox', hint: 'Comments to decide', route: INBOX_ROUTE, keywords: ['inbox', 'approvals', 'proposals', 'comments'] },
+    { label: 'Settings', hint: 'Budget, checks, projects', route: SETTINGS_ROUTE, keywords: ['settings', 'budget', 'poll', 'projects', 'preferences'] },
     ...projects.map((p) => ({
-      label: `${p.key} project context`,
-      hint: 'What Marginalia learned: critical paths, glossary, stack',
+      label: `${p.key} context`,
+      hint: 'Critical paths, glossary and stack',
       route: contextRoute(p.key),
       keywords: ['project', 'context', 'critical paths', 'glossary', 'stack', p.key],
     })),

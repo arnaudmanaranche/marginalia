@@ -60,7 +60,7 @@ export function RunPanel({ slug, awaiting, failure = null, collapsible = false, 
           // Say it once: the pill holds the time and the footer the position, so a live or finished run
           // names its command here; a failed or waiting one keeps its explanation.
           meta={run && (running || run.outcome === 'reviewed') ? run.command : headline.detail}
-          aside={<LivePill tone={pill.tone} label={pill.label} live={running} detail={run ? runTime(run, now) : undefined} />}
+          aside={<LivePill tone={pill.tone} label={pill.label} detail={run ? runTime(run, now) : undefined} />}
         />
       </button>
 
@@ -82,7 +82,7 @@ export function RunPanel({ slug, awaiting, failure = null, collapsible = false, 
                 </section>
               )}
               {run?.error && (
-                <div role="alert" className="rounded-lg border border-fail/30 p-3">
+                <div role="alert">
                   <p className="mb-1 text-xs font-medium text-fail">{run.outcome === 'skipped' ? 'Why it was skipped' : 'Error'}</p>
                   <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-5">{run.error}</pre>
                 </div>
@@ -92,7 +92,7 @@ export function RunPanel({ slug, awaiting, failure = null, collapsible = false, 
                 <div>
                   <button type="button" onClick={() => setLog((l) => !l)} aria-expanded={log} className="flex items-center gap-1 text-xs text-fg-muted hover:text-zinc-900 dark:hover:text-zinc-100">
                     <ChevronRight className={cn('size-3.5 transition-transform duration-200 motion-reduce:transition-none', log && 'rotate-90')} aria-hidden />
-                    Full log · {trace.stepCount} steps
+                    Full log
                   </button>
                   <AnimatePresence initial={false}>
                     {log && (
@@ -108,10 +108,10 @@ export function RunPanel({ slug, awaiting, failure = null, collapsible = false, 
               <PanelFooter>
                 <span className="flex items-center gap-2">
                   <StatusMark state={markOf(running ? 'running' : run.outcome)} size={14} />
-                  <span><span className="font-medium text-zinc-900 dark:text-zinc-100">{pill.label}</span> · {at.current} of {at.total}</span>
+                  <span>Step {at.current} of {at.total}</span>
                 </span>
                 <span className="tabular-nums">
-                  {run.cost && `$${run.cost.usd.toFixed(2)}, ${run.cost.turns} turns`}
+                  {run.cost && `$${run.cost.usd.toFixed(2)}`}
                 </span>
               </PanelFooter>
             )}

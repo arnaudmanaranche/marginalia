@@ -7,6 +7,9 @@ import { badgeClass } from './ui/badgeStyles';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : word.endsWith('sh') ? 'es' : 's'}`;
 
+// One push and no earlier report on it: the whole MR is all there is to show.
+export const offersChoice = ({ pushes }: Pushes) => pushes.length > 1 || pushes.some((p) => p.reports.some((id) => id !== null));
+
 // The MR's pushes, oldest first, to choose what the diff shows: the whole MR, or what came after
 // one push (by default the one I last reviewed on GitLab). Each push says what it added and who
 // looked at it: my last review, the bot's reports (an earlier one opens with `onReport`), the head.

@@ -86,7 +86,7 @@ export function StopChat({ slug, stopId }: { slug: string; stopId: string }) {
               type="button"
               aria-label={speech.listening ? 'Stop dictation' : 'Dictate your question'}
               aria-pressed={speech.listening}
-              data-tip={speech.listening ? 'Stop dictation' : 'Dictate (the browser sends the audio to its speech service)'}
+              data-tip={speech.listening ? 'Stop dictation' : 'Dictate. Your browser sends the audio to its speech service.'}
               disabled={pending !== null}
               onClick={() => {
                 if (speech.listening) speech.stop();
@@ -95,7 +95,7 @@ export function StopChat({ slug, stopId }: { slug: string; stopId: string }) {
                   speech.start();
                 }
               }}
-              className={cn('grid size-7 shrink-0 place-items-center rounded-lg transition-colors disabled:opacity-40', speech.listening ? 'bg-red-600 text-white motion-safe:animate-pulse' : 'text-fg-muted hover:bg-zinc-200/70 dark:hover:bg-zinc-800')}
+              className={cn('grid size-7 shrink-0 place-items-center rounded-lg transition-colors disabled:opacity-40', speech.listening ? 'bg-red-600 text-white' : 'text-fg-muted hover:bg-zinc-200/70 dark:hover:bg-zinc-800')}
             >
               <Mic className="size-4" />
             </button>

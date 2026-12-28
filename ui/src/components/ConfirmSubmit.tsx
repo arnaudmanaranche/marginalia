@@ -11,7 +11,7 @@ import { DraftRow } from './DraftRow';
 
 const ACTIONS: { value: ReviewAction; label: string; submit: string; hint: string; Icon: LucideIcon; on: string }[] = [
   { value: 'comment', label: 'Comment', submit: 'Submit comments', hint: 'Publish your comments without a verdict.', Icon: MessageSquare, on: 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-300' },
-  { value: 'approve', label: 'Approve', submit: 'Approve', hint: 'Publish, then approve the MR as you. Refused if the MR changed since this review.', Icon: Check, on: 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' },
+  { value: 'approve', label: 'Approve', submit: 'Approve', hint: 'Publish and approve. Refused if the MR changed since this review.', Icon: Check, on: 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' },
   { value: 'request_changes', label: 'Request changes', submit: 'Request changes', hint: 'Publish and mark the MR as needing changes.', Icon: X, on: 'border-red-500 bg-red-500/10 text-fail' },
 ];
 
@@ -54,20 +54,20 @@ export function ConfirmSubmit({ slug, iid, count, canVerdict, reload, onCancel, 
           <h2 id="confirm-submit-title" className="text-lg font-semibold tracking-tight">{canVerdict ? 'Submit your review' : 'Send your replies'} <span className="font-normal text-fg-subtle">!{iid}</span></h2>
           <p className="mt-1 text-sm text-fg-muted">
             {canVerdict
-              ? <>{count} pending comment{count === 1 ? '' : 's'}, published as one review under your account. The MR author will see it.</>
-              : <>{count} pending repl{count === 1 ? 'y' : 'ies'}, each published in its thread under your account. The reviewers will see them, and the threads you chose to resolve are resolved.</>}
+              ? <>{count} comment{count === 1 ? '' : 's'}, published under your name.</>
+              : <>{count} repl{count === 1 ? 'y' : 'ies'}, published under your name.</>}
           </p>
         </header>
         <fieldset disabled={loading} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-2 disabled:[&_textarea]:opacity-60">
           <legend className="sr-only">Review to submit</legend>
           <div className="max-h-56 space-y-2 overflow-y-auto rounded-lg" aria-label="Pending comments">
-            {draftsError && <p className="text-sm text-fail">Could not load the drafts: {draftsError}</p>}
+            {draftsError && <p className="text-sm text-fail">Could not load your comments: {draftsError}</p>}
             {loading && (
               <div role="status" className="space-y-2" aria-label="Loading the pending comments">
                 {[0, 1].map((i) => <div key={i} className="h-14 animate-pulse rounded-lg bg-sunken motion-reduce:animate-none" />)}
               </div>
             )}
-            {drafts?.length === 0 && <p className="rounded-lg border border-dashed border-line-strong px-3 py-4 text-center text-sm text-fg-muted">No pending comment on GitLab.</p>}
+            {drafts?.length === 0 && <p className="px-3 py-4 text-center text-sm text-fg-muted">No pending comments</p>}
             {drafts?.map((d) => (
               <DraftRow key={d.id} slug={slug} draft={d} onChanged={reload} />
             ))}
@@ -75,19 +75,18 @@ export function ConfirmSubmit({ slug, iid, count, canVerdict, reload, onCancel, 
           {canVerdict && (
             <div role="radiogroup" aria-label="Your review">
               <div className="grid grid-cols-3 gap-2">
-                {ACTIONS.map(({ value, label, Icon, on }) => (
-                  <label key={value} className={cn('flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500/50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60', action === value ? on : 'border-zinc-200 text-fg-muted hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800')}>
+                {ACTIONS.map(({ value, label, hint, Icon, on }) => (
+                  <label key={value} title={hint} className={cn('flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500/50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60', action === value ? on : 'border-zinc-200 text-fg-muted hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800')}>
                     <input type="radio" name="review-action" value={value} checked={action === value} onChange={() => setAction(value)} className="sr-only" />
                     <Icon className="size-4" aria-hidden />{label}
                   </label>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-fg-muted" aria-live="polite">{chosen.hint}</p>
             </div>
           )}
           <div>
             <label htmlFor="review-summary" className="block text-sm font-medium">Summary <span className="font-normal text-fg-muted">(optional)</span></label>
-            <textarea id="review-summary" data-autofocus value={summary} onChange={(e) => setSummary(e.target.value)} rows={3} placeholder={canVerdict ? 'One or two lines for the author' : 'One or two lines for the reviewers'} className="mt-1.5 w-full resize-y rounded-lg border border-line-strong bg-canvas p-3 text-sm outline-none placeholder:text-fg-subtle focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/50" />
+            <textarea id="review-summary" data-autofocus value={summary} onChange={(e) => setSummary(e.target.value)} rows={3} className="mt-1.5 w-full resize-y rounded-lg border border-line-strong bg-canvas p-3 text-sm outline-none placeholder:text-fg-subtle focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/50" />
           </div>
         </fieldset>
         <footer className="flex items-center justify-end gap-2 border-t border-line px-6 py-3">

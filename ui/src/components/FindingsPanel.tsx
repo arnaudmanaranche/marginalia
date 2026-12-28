@@ -83,7 +83,7 @@ function FindingCard({ finding, raised, compact = false, focus = null, onFocus, 
   );
   if (!compact) {
     return (
-      <div ref={rootRef} tabIndex={-1} className={cn('rounded-lg border border-line bg-canvas p-3 text-sm transition-shadow focus:outline-none motion-reduce:transition-none', flashed && 'ring-2 ring-blue-500')}>
+      <div ref={rootRef} tabIndex={-1} className={cn('rounded-lg bg-canvas p-3 text-sm transition-shadow focus:outline-none motion-reduce:transition-none', flashed && 'ring-2 ring-blue-500')}>
         <FindingHeader finding={finding} info={info} />
         {finding.body !== finding.title && <NoteMarkdown className="mt-2 text-fg-muted">{finding.body}</NoteMarkdown>}
         <FindingProof verification={finding.verification} />
@@ -93,7 +93,7 @@ function FindingCard({ finding, raised, compact = false, focus = null, onFocus, 
     );
   }
   return (
-    <div ref={rootRef} tabIndex={-1} className={cn('rounded-lg border border-line text-sm transition-shadow focus:outline-none', flashed && 'ring-2 ring-blue-500')}>
+    <div ref={rootRef} tabIndex={-1} className={cn('rounded-lg bg-canvas text-sm transition-shadow focus:outline-none', flashed && 'ring-2 ring-blue-500')}>
       <div className="flex items-start gap-2 px-3 py-2">
         <button type="button" aria-expanded={expanded} onClick={() => { if (!expanded) onFocus?.(finding.id); setExpanded((e) => !e); }} className="flex min-w-0 flex-1 items-start gap-2 text-left">
           <SeverityDot level={finding.severity} className="mt-1.5" />
@@ -104,7 +104,7 @@ function FindingCard({ finding, raised, compact = false, focus = null, onFocus, 
         {info ? <PostedBadge info={info} /> : canPost && <Button size="sm" onClick={() => setConfirming(true)} title="Add this comment to your pending review">Add to review</Button>}
       </div>
       {expanded && (
-        <div className="border-t border-line px-3 pb-3 pt-2">
+        <div className="px-3 pb-3">
           {finding.path && (
             <button type="button" onClick={() => onFocus?.(finding.id)} title="Show it in the diff" className="break-all text-left font-mono text-xs text-blue-600 hover:underline dark:text-blue-400">{finding.path}{finding.line ? `:${finding.line}` : ''}</button>
           )}

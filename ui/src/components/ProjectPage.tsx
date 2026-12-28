@@ -1,18 +1,18 @@
 import { useContext } from 'react';
-import { BookOpen, Check, RefreshCw, ChevronRight } from 'lucide-react';
+import { Check, RefreshCw } from 'lucide-react';
 import { LinkContext, commitUrl } from '../lib/links';
 import { useReviews } from '../lib/useReviews';
 import type { ContextState, StoredContext } from '../lib/contextApi';
 import { useContextActions, useProjectContext } from '../lib/contextApi';
 import { toast } from '../lib/toast';
 import { ContextSections } from './ContextSections';
-import { SETTINGS_ROUTE, hrefOf } from '../lib/hashRoute';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
 import { Spinner } from './ds/Spinner';
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
-const approvedLine = (s: StoredContext) => `approved by ${s.approvedBy ?? 'someone'} on ${day(s.approvedAt)}`;
+// When the version on screen was read from the repository, and who approved it: the title's tip.
+const history = (s: StoredContext) => `Learned from ${s.commit.slice(0, 8)} on ${day(s.learnedAt)}.${s.approvedAt ? ` Approved by ${s.approvedBy ?? 'someone'} on ${day(s.approvedAt)}.` : ''}`;
 
 // One project's context: what the factory learned, which version reviews use, and the two
 // decisions a person makes about it (approve the draft, learn again). Reviews never use a draft.
@@ -38,30 +38,19 @@ export function ProjectPage({ state, error, onRetry, busy, onApprove, onLearn, f
   return (
     <div className="mx-auto max-w-5xl px-6 py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          {/* Where this page lives: Settings, under Projects, which the top bar's Settings icon shows too. */}
-          <nav aria-label="Breadcrumb" className="mb-1 text-xs text-fg-muted">
-            <a href={hrefOf(SETTINGS_ROUTE)} className="hover:text-zinc-900 dark:hover:text-zinc-100">Settings</a><ChevronRight className="mx-1 inline size-3" aria-hidden />Projects<ChevronRight className="mx-1 inline size-3" aria-hidden /><span aria-current="page">{state.project}</span>
-          </nav>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight">{state.project}</h1>
-            {state.draft ? <Badge tone="warning">Draft to approve</Badge> : state.approved ? null : <Badge>Not learned yet</Badge>}
-          </div>
-          <p className="mt-1 text-sm text-fg-muted">
-            {shown ? <>Learned at {repo ? <a href={commitUrl(repo, shown.commit)} target="_blank" rel="noreferrer" className="font-mono underline decoration-line-strong underline-offset-2 hover:text-fg">{shown.commit.slice(0, 8)}</a> : <span className="font-mono">{shown.commit.slice(0, 8)}</span>} on {day(shown.learnedAt)}{shown.state === 'approved' ? `, ${approvedLine(shown)}` : ''}.</> : 'What Marginalia knows about this project: its words, its stack, its features and what breaks the most.'}
-          </p>
-          {state.draft && state.approved && (
-            <p className="mt-1 text-sm text-fg-muted">Reviews use the version {approvedLine(state.approved)} until you approve this draft.</p>
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <h1 data-tip={shown ? history(shown) : undefined} className="text-3xl font-semibold tracking-tight">{state.project}</h1>
+          {state.draft && (
+            <span data-tip={state.approved ? 'Reviews use the last approved version until you approve this draft.' : 'Reviews do not use it until you approve it.'} className="inline-flex"><Badge tone="warning">Draft to approve</Badge></span>
           )}
-          {state.draft && !state.approved && <p className="mt-1 text-sm text-fg-muted">Reviews do not use it until you approve it.</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {state.draft && (
-            <Button variant="primary" disabled={busy !== null} onClick={onApprove}>
+            <Button variant="primary" disabled={busy !== null} onClick={onApprove} title="Also approves the commands listed below">
               {busy === 'approve' ? <Spinner className="size-3.5" /> : <Check className="size-3.5" />}Approve draft
             </Button>
           )}
-          <Button disabled={busy !== null || state.learning} onClick={onLearn} title="Read the repository and the team's tools again into a new draft. It runs as a job.">
+          <Button variant={shown ? undefined : 'primary'} disabled={busy !== null || state.learning} onClick={onLearn} title="Reads the repository and your team's tools into a new draft">
             {state.learning || busy === 'learn' ? <Spinner className="size-3.5" /> : <RefreshCw className="size-3.5" />}
             {state.learning ? 'Learning…' : shown ? 'Learn again' : 'Learn the project'}
           </Button>
@@ -72,17 +61,14 @@ export function ProjectPage({ state, error, onRetry, busy, onApprove, onLearn, f
           <ContextSections context={shown.context} focusPath={focusPath} />
         </LinkContext.Provider>
       ) : (
-        <div className="mt-16 flex flex-col items-center gap-2 text-center text-fg-muted">
-          <BookOpen className="size-8" aria-hidden />
-          Nothing learned yet. Learning reads the repository, the tracker, the docs and the chat, and costs about what a review does.
-        </div>
+        <p className="mt-16 text-center text-sm text-fg-muted">Learn the project so reviews know its words, features and weak spots. It costs about as much as a review.</p>
       )}
     </div>
   );
 }
 
 // The page with its data and its two actions.
-// `focusPath`: the critical path a link pointed at (a review's "Touches" chip).
+// `focusPath`: the critical path a link pointed at (a critical path chip on a review).
 export function ProjectView({ projectKey, focusPath = null }: { projectKey: string; focusPath?: string | null }) {
   const { state, error, retry } = useProjectContext(projectKey);
   const repo = useReviews().data?.projects?.find((p) => p.key === projectKey)?.url ?? null;
@@ -92,8 +78,8 @@ export function ProjectView({ projectKey, focusPath = null }: { projectKey: stri
     <ProjectPage
       state={state} error={error} onRetry={retry} focusPath={focusPath} repo={repo}
       busy={approve.isPending ? 'approve' : learn.isPending ? 'learn' : null}
-      onApprove={() => approve.mutate(undefined, { onSuccess: () => toast.success('Approved: reviews use this context now'), onError: fail('Could not approve') })}
-      onLearn={() => learn.mutate(undefined, { onSuccess: () => toast.success('Learning the project: it shows in the jobs'), onError: fail('Could not start learning') })}
+      onApprove={() => approve.mutate(undefined, { onSuccess: () => toast.success('Approved. Reviews use it now.'), onError: fail('Could not approve') })}
+      onLearn={() => learn.mutate(undefined, { onSuccess: () => toast.success('Learning started'), onError: fail('Could not start learning') })}
     />
   );
 }

@@ -29,7 +29,7 @@ describe('stageTime', () => {
 
 describe('runHeadline', () => {
   it('says which step a running run is on', () => {
-    expect(runHeadline(run(), { awaiting: null, now })).toEqual({ tone: 'info', title: 'Reviewing now', detail: 'Step 2 of 3: Do agent · 2m 05s' });
+    expect(runHeadline(run(), { awaiting: null, now })).toEqual({ tone: 'info', title: 'Reviewing now', detail: 'Step 2 of 3: Do agent' });
     expect(runHeadline(run({ kind: 'triage' }), { awaiting: null, now })?.title).toBe('Answering the reviewers now');
   });
   it('names the stage a failed run stopped at', () => {

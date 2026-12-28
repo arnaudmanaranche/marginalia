@@ -13,7 +13,7 @@ import { Spinner } from './ds/Spinner';
 import { postedKey } from '../lib/postedKey';
 
 const VERDICTS: Record<ReplyVerdict, { label: string; tone: BadgeTone }> = {
-  fixed: { label: 'Fixed by the triage', tone: 'success' },
+  fixed: { label: 'Fixed', tone: 'success' },
   already_fixed: { label: 'Already fixed', tone: 'success' },
   not_relevant: { label: 'Not relevant', tone: 'neutral' },
   wrong: { label: 'Disagree', tone: 'warning' },
@@ -37,7 +37,7 @@ export function RepliesPanel({ slug, threads, replies, posted, fixes, onFixes, l
   selected?: string | null;
   onSelect?: (id: string) => void;
 }) {
-  if (!threads.length) return <p className="text-sm text-fg-muted">No open reviewer thread on this MR.</p>;
+  if (!threads.length) return <p className="text-sm text-fg-muted">Nothing to answer</p>;
   return (
     <ul className="space-y-4">
       {threads.map((t) => (
@@ -98,14 +98,14 @@ function ReplyCard({ slug, thread, drafted, sent, fixes, onFixes, locked, reload
   };
 
   return (
-    <div className={cn('space-y-2 rounded-lg border p-3', selected ? 'border-blue-500 ring-1 ring-blue-500' : 'border-line')}>
+    <div className={cn('space-y-2 rounded-lg py-3', selected && '-mx-2 bg-sunken px-2')}>
       <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
         {thread.path && onSelect ? (
           <button onClick={() => onSelect(thread.id)} title="Show it in the diff" aria-pressed={selected} className="inline-flex min-w-0 items-center gap-1.5 rounded text-left hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
             <Crosshair className="size-3.5 shrink-0" aria-hidden /><code className="break-all">{thread.path}{thread.line ? `:${thread.line}` : ''}</code>
           </button>
         ) : thread.path ? <code>{thread.path}{thread.line ? `:${thread.line}` : ''}</code> : <span>General comment</span>}
-        {verdict ? <Badge tone={verdict.tone}>{verdict.label}</Badge> : <Badge tone="neutral">No drafted reply</Badge>}
+        {verdict ? <Badge tone={verdict.tone}>{verdict.label}</Badge> : null}
       </div>
       <ThreadCard thread={thread} />
       {sent ? (

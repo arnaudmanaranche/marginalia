@@ -39,16 +39,16 @@ export function RerunConfirm({ kind, estimateUsd, leftUsd, locked, reviewing, re
   useEffect(() => setArmed(false), [resetKey, locked]);
   const left = leftUsd != null ? `${money(leftUsd)} left today` : null;
   const cost = [estimateUsd !== null ? `about ${money(estimateUsd)}` : null, left].filter(Boolean).join(', ');
-  const verb = kind === 'comments' ? 'Triage again' : 'Run again';
-  const what = kind === 'comments' ? 'Triage the reviewer comments again on the current head of the MR' : kind === 'own' ? 'Review your work again on its current head' : 'Run the review again on the current head of the MR';
+  const verb = kind === 'comments' ? 'Draft replies again' : 'Run review again';
+  const what = kind === 'comments' ? 'Draft replies to the reviewers again' : kind === 'own' ? 'Review your work again' : 'Run the review again';
   return (
     <Button
       variant={armed ? 'primary' : 'secondary'}
       disabled={locked}
       onClick={() => (armed ? (setArmed(false), onRerun()) : setArmed(true))}
       onBlur={() => setArmed(false)}
-      aria-label={armed ? `${verb}${cost ? `, ${cost}` : ''}: click again to start` : kind === 'comments' ? 'Re-run triage' : 'Re-run review'}
-      data-tip={reviewing ? 'A run is in progress' : locked ? 'Go back to the latest version to run it again' : armed ? 'Click again to start the run' : `${what}: a paid run`}
+      aria-label={armed ? `${verb}${cost ? `, ${cost}` : ''}: click again to start` : kind === 'comments' ? 'Draft replies again' : 'Run review again'}
+      data-tip={reviewing ? 'A run is in progress' : locked ? 'Go back to the latest version to run it again' : armed ? 'Click again to start the run' : `${what}. This costs money.`}
       className={cn('gap-0 px-2.5', armed && 'border border-transparent')}
     >
       {reviewing ? <Spinner className="size-4" /> : <RefreshCw className="size-4" />}

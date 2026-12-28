@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Inbox } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { keys } from '../lib/queryKeys';
 import { useApprovals, useDismiss, type Proposal } from '../lib/approvalsApi';
@@ -27,19 +26,16 @@ export function InboxPage({ proposals, canPost, error, onRetry, busyId, onDismis
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <h1 className="text-3xl font-semibold tracking-tight">Inbox</h1>
-      <p className="mt-1 text-fg-muted">
-        {proposals && (proposals.length === 0 ? null : `${proposals.length} proposed comment${proposals.length > 1 ? 's' : ''} wait for a decision.`)}
-        {proposals && !canPost && ' Posting is off in this studio: you can read, copy and dismiss.'}
-      </p>
+      {proposals && !canPost && <p className="mt-1 text-fg-muted">Posting is off.</p>}
       {error && !proposals ? (
         <div role="alert" className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-line p-4 text-sm text-fg-muted">
           <span>The inbox could not be loaded ({error}).</span>
           <Button size="sm" onClick={onRetry}>Try again</Button>
         </div>
       ) : !proposals ? (
-        <div aria-busy="true" aria-label="Loading the inbox" className="mt-6 h-64 animate-pulse rounded-xl border border-line motion-reduce:animate-none" />
+        <div aria-busy="true" aria-label="Loading the inbox" className="mt-6 h-64 animate-pulse rounded-xl bg-surface motion-reduce:animate-none" />
       ) : !current ? (
-        <div className="mt-16 flex flex-col items-center gap-2 text-fg-muted"><Inbox className="size-8" aria-hidden />Every proposed comment has been added or dismissed.</div>
+        <div className="mt-16 flex flex-col items-center gap-2 text-fg-muted">No comments to decide.</div>
       ) : (
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           <nav aria-label="Proposed comments" className="lg:sticky lg:top-[calc(var(--chrome-h)+1rem)] lg:max-h-[calc(100vh-var(--chrome-h)-3rem)] lg:overflow-y-auto lg:pr-1">
@@ -59,7 +55,7 @@ export function InboxView({ onOpen }: { onOpen: (slug: string) => void }) {
   const client = useQueryClient();
   const reload = () => void client.invalidateQueries({ queryKey: keys.approvals });
   const onDismiss = (p: Proposal) => dismiss.mutate({ slug: p.slug, commentId: p.findingId }, {
-    onSuccess: () => toast.success('Dismissed: nothing was sent', { action: { label: 'Undo', onClick: () => dismiss.mutate({ slug: p.slug, commentId: p.findingId, undo: true }) } }),
+    onSuccess: () => toast.success('Comment dismissed', { action: { label: 'Undo', onClick: () => dismiss.mutate({ slug: p.slug, commentId: p.findingId, undo: true }) } }),
     onError: (err) => toast.error(`Could not dismiss: ${err.message}`),
   });
   // An MR whose review is being sent has nothing left to decide here: its proposals wait out the send.

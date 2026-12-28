@@ -14,9 +14,9 @@ export function SpanTip({ at }: { at: TipAt }) {
   const { span, x, y } = at;
   const left = Math.min(Math.max(x, 150), window.innerWidth - 150);
   return createPortal(
-    <div role="tooltip" className="pointer-events-none fixed z-50 w-max min-w-44 max-w-72 -translate-x-1/2 -translate-y-full rounded-lg border border-line bg-surface px-3 py-2 text-xs shadow-lg shadow-black/20" style={{ left, top: y - 8 }}>
+    <div role="tooltip" className="pointer-events-none fixed z-50 w-max min-w-44 max-w-72 -translate-x-1/2 -translate-y-full rounded-lg border border-line bg-surface px-3 py-2 text-xs shadow-lg" style={{ left, top: y - 8 }}>
       <div className="flex items-center gap-2 font-medium">
-        <span className={`size-2 shrink-0 rounded-full ${TONE[span.state]}`} aria-hidden />
+        <span className={`size-2 shrink-0 ${TONE[span.state]}`} aria-hidden />
         <span className="truncate">{span.label}</span>
         <span className="ml-auto shrink-0 font-normal text-fg-muted">{STATE[span.state]}</span>
       </div>

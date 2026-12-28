@@ -1,6 +1,5 @@
 import type { Job } from './api';
 import { contextRoute } from './hashRoute';
-import { duration } from './runs';
 
 export const WHAT: Record<Job['what'], string> = {
   review: 'Review',
@@ -28,8 +27,6 @@ export function targetOf(job: Job): string {
   const file = job.slug.slice(job.slug.indexOf('/') + 1);
   return file.replace(/^(own-|mr-comments-)/, '');
 }
-
-export const durationOf = (job: Job, now = Date.now()): string => duration((job.endedAt ? Date.parse(job.endedAt) : now) - Date.parse(job.startedAt));
 
 // Where a job leads: the review it was about, or the project's context it learned.
 export const routeOf = (job: Job) => (job.what === 'understand' ? contextRoute(job.project) : job.slug);

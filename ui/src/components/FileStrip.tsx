@@ -11,10 +11,10 @@ export function FileStrip({ files, findings, onJump }: { files: DiffFile[]; find
         const mine = findings.filter((f) => f.path === file.path);
         const top = mine.find((f) => f.severity === 'critical') ?? mine.find((f) => f.severity === 'important') ?? mine[0];
         return (
-          <button key={file.path} type="button" onClick={() => onJump(file.path)} title={file.path} className="touch-target inline-flex shrink-0 items-center gap-1.5 rounded-md bg-sunken px-2 py-1 text-xs ring-1 ring-inset ring-line transition-colors duration-150 hover:ring-line-strong">
+          <button key={file.path} type="button" onClick={() => onJump(file.path)} title={file.path} className="touch-target inline-flex shrink-0 items-center gap-1.5 rounded-md bg-sunken px-2 py-1 text-xs transition-colors duration-150 hover:bg-line">
             {top && <SeverityDot level={top.severity} />}
             <code className="max-w-[16rem] truncate font-mono">{file.path.split('/').slice(-2).join('/')}</code>
-            {top && <span className="tabular-nums text-fg-muted"><span className="sr-only">{mine.length} finding{mine.length > 1 ? 's' : ''}, </span>{mine.length}</span>}
+            {top && <span className="sr-only">{mine.length} comment{mine.length > 1 ? 's' : ''}</span>}
             <span className="font-mono tabular-nums text-ok-ink">+{file.additions}</span>
             <span className="font-mono tabular-nums text-fail">−{file.deletions}</span>
           </button>

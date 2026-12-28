@@ -1,6 +1,6 @@
 import { AnimatePresence, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
-import { Check, LayoutGrid, X } from 'lucide-react';
+import { Check, Home, X } from 'lucide-react';
 import type { ReviewItem } from '../lib/api';
 import { cn } from '../lib/utils';
 import type { BotState } from '../lib/botState';
@@ -34,9 +34,9 @@ export function TabStrip({ tabs, activeSlug, botBySlug, isUnread, isPosted, home
             e.preventDefault();
             onSelect(null);
           }}
-          className={cn('flex shrink-0 items-center gap-2 border-r border-t-2 border-line px-3 text-sm', activeSlug === null ? 'border-t-run bg-white font-medium dark:bg-zinc-950' : 'border-t-transparent text-zinc-600 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800/60')}
+          className={cn('flex shrink-0 items-center gap-2 border-r border-t-2 border-line px-3 text-sm', activeSlug === null ? 'border-t-run bg-white dark:bg-zinc-950' : 'border-t-transparent text-zinc-600 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800/60')}
         >
-          <LayoutGrid className="size-4" />
+          <Home className="size-4" />
           Home
           {homeUnread > 0 && <span className="rounded-full bg-run/15 px-1.5 text-xs text-run-ink">{homeUnread}<span className="sr-only"> waiting on you</span></span>}
         </a>
@@ -74,7 +74,7 @@ export function TabStrip({ tabs, activeSlug, botBySlug, isUnread, isPosted, home
                   e.preventDefault();
                   onSelect(item.slug);
                 }}
-                className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 text-sm @min-[96px]:justify-start @min-[96px]:pl-3 @min-[96px]:pr-1', active ? 'pl-3 font-medium' : 'text-fg-muted')}
+                className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 text-sm @min-[96px]:justify-start @min-[96px]:pl-3 @min-[96px]:pr-1', active ? 'pl-3' : 'text-fg-muted')}
               >
                 <span className="relative flex shrink-0">
                   <TabIcon item={item} bot={botBySlug.get(item.slug)} />

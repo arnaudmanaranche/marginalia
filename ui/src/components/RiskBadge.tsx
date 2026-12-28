@@ -9,7 +9,7 @@ const STYLES = {
 
 // How much attention the MR deserves, double-coded (colour and word).
 export function RiskBadge({ level, why }: { level: RiskLevel | null; why?: string | null }) {
-  if (!level) return null;
+  if (!level || level === 'low') return null;
   const { label, tone } = STYLES[level];
   return <Badge tone={tone} title={why ? `${label}: ${why}` : label}>{label}</Badge>;
 }

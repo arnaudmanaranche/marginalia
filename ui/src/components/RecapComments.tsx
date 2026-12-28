@@ -12,7 +12,7 @@ export function RecapComments({ comments }: { comments: RecapComment[] }) {
         const where = whereOf(c);
         return (
           <li key={c.findingId} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <Badge tone={words.tone}>{words.label}</Badge>
+            {c.standing === 'contested' ? <Badge tone={words.tone}>{words.label}</Badge> : <span className="text-fg-muted">{words.label}</span>}
             <span className="min-w-0 truncate" title={c.title}>{c.title}</span>
             {where && <code className="max-w-full truncate text-fg-muted" title={where}>{where}</code>}
             <span className="text-fg-muted">{signalWords(c).join(', ')}</span>

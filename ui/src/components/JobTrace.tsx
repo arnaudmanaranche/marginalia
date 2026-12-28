@@ -11,7 +11,7 @@ import { Button } from './ui/Button';
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 
 // One job opened as a waterfall: its stages on the run's own time axis, each where and as long as it
-// ran, with its time; then why it failed, what it cost, and the way to what it was about.
+// ran, with its time; then why it failed, its command, and the way to what it was about.
 export function JobTrace({ job, onOpen }: { job: Job; onOpen: (route: string) => void }) {
   const now = useNow(job.outcome === 'running');
   const { spans, total } = spansOf(job.stages, job.startedAt, now);
@@ -39,8 +39,8 @@ export function JobTrace({ job, onOpen }: { job: Job; onOpen: (route: string) =>
       </div>
       {job.error && <p role="alert" className="mt-3 line-clamp-3 font-mono text-xs text-fail [overflow-wrap:anywhere]" title={job.error}>{job.error}</p>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
-        <span className="tabular-nums">{job.command}{job.cost && `, $${job.cost.usd.toFixed(2)}, ${job.cost.turns} turns, ${job.cost.outputTokens.toLocaleString()} tokens`}</span>
-        <Button size="sm" onClick={() => onOpen(routeOf(job))}>{job.what === 'understand' ? 'Open the project context' : 'Open the review'}<ArrowRight className="size-3.5" aria-hidden /></Button>
+        <code className="font-mono">{job.command}</code>
+        <Button size="sm" onClick={() => onOpen(routeOf(job))}>{job.what === 'understand' ? 'Open project context' : 'Open review'}<ArrowRight className="size-3.5" aria-hidden /></Button>
       </div>
     </div>
   );
