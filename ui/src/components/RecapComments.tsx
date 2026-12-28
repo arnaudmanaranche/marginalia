@@ -15,7 +15,7 @@ export function RecapComments({ comments }: { comments: RecapComment[] }) {
             <Badge tone={words.tone}>{words.label}</Badge>
             <span className="min-w-0 truncate" title={c.title}>{c.title}</span>
             {where && <code className="max-w-full truncate text-fg-muted" title={where}>{where}</code>}
-            <span className="text-fg-muted">{signalWords(c).join(' · ')}</span>
+            <span className="text-fg-muted">{signalWords(c).join(', ')}</span>
             {c.disagreement && <Badge tone="warning">{DISAGREEMENT}</Badge>}
             {c.url && <a href={c.url} target="_blank" rel="noreferrer" className="text-fg-muted underline hover:text-zinc-900 dark:hover:text-zinc-100">On GitLab</a>}
           </li>

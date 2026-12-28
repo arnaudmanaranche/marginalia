@@ -39,13 +39,13 @@ export function BudgetMeter({ budget, className }: { budget: Budget; className?:
         </span>
         {more && <ChevronDown className={cn('size-3.5 shrink-0 text-fg-subtle transition-transform duration-200 group-hover:text-fg motion-reduce:transition-none', open && 'rotate-180')} aria-hidden />}
       </button>
-      {budget.over && <p className="mt-1.5 text-xs text-fail">Automatic reviews and triages wait until midnight. A mention, or Run again (↻) on a review, still runs.</p>}
+      {budget.over && <p className="mt-1.5 text-xs text-fail">Automatic reviews and triages wait until midnight. A mention, or Run again on a review, still runs.</p>}
       <AnimatePresence initial={false}>
         {open && (
           <m.div {...unfold} className="overflow-hidden">
             <dl className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-xs">
               <dt className="sr-only">Runs today</dt>
-              <dd className="tabular-nums text-fg-muted">{budget.runs} run{budget.runs === 1 ? '' : 's'} · resets at midnight</dd>
+              <dd className="tabular-nums text-fg-muted">{budget.runs} run{budget.runs === 1 ? '' : 's'}, resets at midnight</dd>
               <dt className="sr-only">By kind of run</dt>
               {budget.byKind.map((k) => <dd key={k.kind} className="tabular-nums"><span className="text-fg-muted">{kindLabel(k.kind)}</span> {money(k.usd)}</dd>)}
               <dt className="sr-only">The MRs that cost the most</dt>

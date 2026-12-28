@@ -67,7 +67,7 @@ export function DoctorCard({ slug, runId, doctor, failure, fix, fixSource }: { s
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             {doctor.where && <Badge tone={WHERE[doctor.where].tone}>{WHERE[doctor.where].label}</Badge>}
-            {doctor.confidence && <Badge tone="neutral">{doctor.confidence} confidence</Badge>}
+            {doctor.confidence && <span className="text-xs text-fg-muted">{doctor.confidence} confidence</span>}
             <Badge tone={doctor.retryWillWork ? 'success' : 'danger'}>{doctor.retryWillWork ? 'A re-run should work' : 'A re-run fails the same way'}</Badge>
           </div>
           <p className="font-medium">{doctor.summary}</p>

@@ -23,8 +23,8 @@ export function PushTimeline({ pushes, from, onFrom: choose, onReport }: { pushe
   const commits = after.flatMap((p) => p.commits.map((c) => ({ ...c, push: p.n })));
   const rebased = after.some((p) => p.rebased);
   const label = start < 0
-    ? `Whole MR · ${plural(list.length, 'push')}`
-    : `After push ${list[start].n}${list[start].youReviewed ? ' (your last review)' : ''} · ${plural(after.length, 'push')}, ${plural(commits.length, 'commit')}`;
+    ? `Whole MR, ${plural(list.length, 'push')}`
+    : `After push ${list[start].n}${list[start].youReviewed ? ' (your last review)' : ''}: ${plural(after.length, 'push')}, ${plural(commits.length, 'commit')}`;
 
   return (
     <div className="mb-3 rounded-lg border border-line text-xs">
@@ -38,7 +38,6 @@ export function PushTimeline({ pushes, from, onFrom: choose, onReport }: { pushe
       </button>
       {open && (
         <div className="border-t border-line px-3 py-2">
-          <p className="mb-2 text-fg-muted">Pick where to start: the diff shows what came after that push, up to now.</p>
           <ol className="space-y-0.5" aria-label="Pushes">
             <li>
               <Choice active={start < 0} onClick={() => onFrom(null)}>
@@ -84,11 +83,11 @@ function Choice({ active, disabled, onClick, children }: { active: boolean; disa
 function PushRow({ push, inRange, active, onPick, onReport }: { push: Push; inRange: boolean; active: boolean; onPick: () => void; onReport?: (id: string) => void }) {
   const earlier = push.reports.filter((id): id is string => id !== null);
   return (
-    <div className={cn('flex items-center gap-1 border-l-2 pl-1', inRange ? 'border-blue-500' : 'border-transparent')}>
+    <div className={cn('flex items-center gap-1 rounded', inRange && 'bg-blue-500/10')}>
       <div className="min-w-0 flex-1">
         <Choice active={active} disabled={push.head} onClick={onPick}>
           <span className="font-mono">Push {push.n}</span>
-          <span className="text-fg-muted">{timeAgo(push.at)} · {push.rebased ? 'rebased' : plural(push.commits.length, 'commit')}</span>
+          <span className="text-fg-muted">{timeAgo(push.at)}, {push.rebased ? 'rebased' : plural(push.commits.length, 'commit')}</span>
           {push.youReviewed && <Badge tone="info">Your last review</Badge>}
           {push.reports.includes(null) && <Badge tone="violet">This report</Badge>}
           {push.head && <Badge tone="neutral">Head</Badge>}

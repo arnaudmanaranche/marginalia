@@ -111,8 +111,7 @@ export function RunPanel({ slug, awaiting, failure = null, collapsible = false, 
                   <span><span className="font-medium text-zinc-900 dark:text-zinc-100">{pill.label}</span> · {at.current} of {at.total}</span>
                 </span>
                 <span className="tabular-nums">
-                  {runTime(run, now)}
-                  {run.cost && ` · $${run.cost.usd.toFixed(2)} · ${run.cost.turns} turns`}
+                  {run.cost && `$${run.cost.usd.toFixed(2)}, ${run.cost.turns} turns`}
                 </span>
               </PanelFooter>
             )}

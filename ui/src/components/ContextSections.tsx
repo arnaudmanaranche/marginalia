@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef } from 'react';
 import { cn } from '../lib/utils';
 import { LinkContext, repoUrl } from '../lib/links';
+import { sourceLabels } from '../lib/sourceLabels';
 import { ticketPage } from '../lib/tickets';
 import type { ContextCriticalPath, ContextItem, ContextSource, ContextTerm, ProjectContext } from '../lib/contextApi';
 import { scrollBehavior } from '../lib/motion';
@@ -13,14 +14,15 @@ function Sources({ sources }: { sources: ContextSource[] }) {
   const ctx = useContext(LinkContext);
   // A ticket opens on the tracker when one is set, a file in the repository at the commit learned; a URL is a link already.
   const href = (s: ContextSource) => (/^https?:\/\//.test(s.ref) ? s.ref : s.kind === 'ticket' ? ticketPage(ctx.tickets ?? null, s.ref) : s.kind === 'file' ? repoUrl(ctx, s.ref, true) : null);
+  const labels = sourceLabels(sources);
   return (
     <p className="mt-1 text-xs text-fg-muted [overflow-wrap:anywhere]">
       From{' '}
       {sources.map((s, i) => (
         <span key={`${s.kind}:${s.ref}`}>
-          {i > 0 && ' · '}
+          {i > 0 && ', '}
           {href(s)
-            ? <a href={href(s)!} target="_blank" rel="noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-fg">{s.kind === 'ticket' || s.kind === 'file' ? <code className="font-mono">{s.ref}</code> : s.kind}</a>
+            ? <a href={href(s)!} target="_blank" rel="noreferrer" title={s.ref} className="underline decoration-line-strong underline-offset-2 hover:text-fg">{s.kind === 'ticket' || s.kind === 'file' ? <code className="font-mono">{s.ref}</code> : labels[i]}</a>
             : <span><span className="sr-only">{s.kind}: </span><code className="font-mono">{s.ref}</code></span>}
         </span>
       ))}

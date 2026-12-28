@@ -60,7 +60,7 @@ export function CommentArea({ finding, text, onText, editing, onEditing, showAct
             {editing ? <X className="size-3.5" /> : <Pencil className="size-3.5" />}{editing ? 'Done' : 'Edit'}
           </Button>
         )}
-        <Button size="sm" variant="primary" disabled={!canPost} onClick={onPost}>
+        <Button size="sm" disabled={!canPost} onClick={onPost}>
           <Send className="size-3.5" />Add to review
         </Button>
       </div>

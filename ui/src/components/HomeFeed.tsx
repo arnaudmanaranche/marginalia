@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Inbox, Sparkles } from 'lucide-react';
+import { Inbox, BookOpen } from 'lucide-react';
 import type { ReviewItem } from '../lib/api';
 import { greetingOf, notesOf, sinceSentence } from '../lib/briefing';
 import { useContexts } from '../lib/contextApi';
@@ -66,11 +66,11 @@ export function HomeFeed({ loaded, items, titles, isUnread, isReviewing, isHeld,
           {filter}
           {count > 0 && (
             <section aria-labelledby="needs-you">
-              <h2 id="needs-you" className="mb-2 text-sm font-medium">Needs you <span className="font-normal text-fg-muted">· what matters most first</span></h2>
+              <h2 id="needs-you" className="mb-2 text-sm font-medium">Needs you</h2>
               <ul className={list}>
                 {proposals > 0 && <FeedRow mark={<Inbox className="size-4 text-run" aria-hidden />} title={`${proposals} proposed comment${proposals > 1 ? 's' : ''} to decide`} detail="Add each to your review, edited or not, or dismiss it" onOpen={() => onOpen(INBOX_ROUTE)} />}
-                {failures.map((j) => <FeedRow key={j.slug} mark={<StatusMark state="failed" />} title={targetOf(j)} detail={`${j.failure?.title ?? 'Failed'} · ${WHAT[j.what]}`} onOpen={() => onOpen(routeOf(j))} />)}
-                {drafts.map((c) => <FeedRow key={c.project} mark={<Sparkles className="size-4 text-run" aria-hidden />} title={`A new context for ${c.project}`} detail="Read it and approve it: reviews use the approved one" onOpen={() => onOpen(contextRoute(c.project))} />)}
+                {failures.map((j) => <FeedRow key={j.slug} mark={<StatusMark state="failed" />} title={targetOf(j)} detail={`${WHAT[j.what]}: ${j.failure?.title ?? 'Failed'}`} onOpen={() => onOpen(routeOf(j))} />)}
+                {drafts.map((c) => <FeedRow key={c.project} mark={<BookOpen className="size-4 text-run" aria-hidden />} title={`A new context for ${c.project}`} detail="Read it and approve it: reviews use the approved one" onOpen={() => onOpen(contextRoute(c.project))} />)}
                 {/* Ranked across kinds, so every row says why it is there. */}
                 {ranked.map(({ item, reason }) => <ReviewRow key={item.slug} item={item} reason={reason} unread={isUnread(item)} reviewing={isReviewing(item)} held={isHeld(item)} arrived={isNew(item)} changed={isChanged(item)} showProject={showProject} />)}
               </ul>

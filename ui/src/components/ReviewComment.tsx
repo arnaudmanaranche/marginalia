@@ -70,12 +70,12 @@ export function Quote({ children, offset }: { children?: ReactNode; offset?: num
 
   return (
     <div ref={rootRef} tabIndex={-1} className="not-prose my-4 rounded-lg border border-blue-500/30 bg-blue-500/5 p-4 focus:outline-none">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium uppercase tracking-wide text-blue-700 dark:text-blue-300">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-blue-700 dark:text-blue-300">
         <span>
-          Comment to post{edited !== null && !editing ? ' · edited' : ''}
-          <PostedBadge info={postedInfo} className="ml-2 normal-case tracking-normal" />
+          Comment to post{edited !== null && !editing ? ' (edited)' : ''}
+          <PostedBadge info={postedInfo} className="ml-2" />
         </span>
-        <span className="flex flex-wrap items-center justify-end gap-1.5 normal-case tracking-normal [&>button]:whitespace-nowrap">
+        <span className="flex flex-wrap items-center justify-end gap-1.5 [&>button]:whitespace-nowrap">
           {edited !== null && (
             <Button size="sm" variant="ghost" disabled={post.locked} onClick={reset}>
               <Undo2 className="size-3.5" />Reset
@@ -87,7 +87,7 @@ export function Quote({ children, offset }: { children?: ReactNode; offset?: num
           </Button>
           <CopyButton label="Copy" disabled={post.locked} getText={() => current} />
           {post.allowPosting && post.slug && post.iid && !postedInfo && (
-            <Button size="sm" variant="primary" disabled={post.locked} title={post.locked ? 'A review re-run is in progress: this comment is about to be replaced' : undefined} onClick={() => setConfirming(true)}>
+            <Button size="sm" disabled={post.locked} title={post.locked ? 'A review re-run is in progress: this comment is about to be replaced' : undefined} onClick={() => setConfirming(true)}>
               <Send className="size-3.5" />Add to review
             </Button>
           )}

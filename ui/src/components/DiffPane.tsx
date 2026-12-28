@@ -49,7 +49,7 @@ export function DiffPane({ showAll, shapeId, state, findings, focus, threads: al
       <>
         <FileStrip files={shown} findings={inline} onJump={(path) => setJump({ path, nonce: Date.now() })} />
         {ready.approximate && <p className="mb-3 text-xs text-fg-muted">This review did not record its version: the code shown is the one pushed just before it was written.</p>}
-        {!shown.length ? <p className="text-sm text-fg-muted">{since ? 'Nothing in this stop changed after that push.' : "None of this stop's files is in the MR diff."}</p> : (
+        {!shown.length ? <p className="text-sm text-fg-muted">{since ? 'Nothing in this chapter changed after that push.' : "None of this chapter's files is in the MR diff."}</p> : (
           <div className="space-y-3">
             {shown.map((f, i) => <DiffFileView key={f.path} file={f} findings={inline} threads={since ? [] : threads} defaultOpen={i < 3} focus={focus} jump={jump} onSelectFinding={onSelectFinding} />)}
           </div>

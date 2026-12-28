@@ -46,7 +46,7 @@ export function ReplyBoard({ slug, iid, threads, open, replies, posted, fixes, l
     <div className="mb-6 grid gap-4 lg:mb-0 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <section aria-label="Reviewer threads" className="rounded-lg border border-line bg-surface px-4 pb-4 lg:h-full lg:overflow-y-auto">
         <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 bg-surface px-4 py-3 text-xs text-fg-muted">
-          <span className="inline-flex items-center gap-1.5 font-medium uppercase tracking-wide"><MessageSquare className="size-3.5" aria-hidden />Reviewer threads</span>
+          <span className="inline-flex items-center gap-1.5 font-medium"><MessageSquare className="size-3.5" aria-hidden />Reviewer threads</span>
           <span>{ordered.length === 0 ? 'nothing to answer' : `${ordered.length} to answer`}</span>
         </div>
         {/* Only when there is something to do about the fixes: none made, or all on the MR, is no news. */}

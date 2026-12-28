@@ -33,7 +33,7 @@ export function RunSteps({ steps, stages, startedAt, running, total }: { steps: 
         {steps.map((s, i) => (
           <Fragment key={i}>
             {(i === 0 || steps[i - 1].stage !== s.stage) && (
-              <li className="sticky top-0 bg-canvas px-3 pt-1.5 pb-0.5 font-sans text-[11px] font-medium uppercase tracking-wide text-fg-muted">{label(s.stage)}</li>
+              <li className="sticky top-0 bg-canvas px-3 pt-1.5 pb-0.5 font-sans text-[11px] font-medium text-fg-muted">{label(s.stage)}</li>
             )}
             <li className={cn('flex gap-3 px-3', s.sub && 'pl-6')}>
               <span className="w-14 shrink-0 select-none text-right tabular-nums text-fg-muted">+{duration(new Date(s.at).getTime() - t0)}</span>

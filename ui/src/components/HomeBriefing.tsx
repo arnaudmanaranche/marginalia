@@ -1,10 +1,10 @@
-import { AlertTriangle, ArrowRight, OctagonAlert, Sparkles } from 'lucide-react';
+import { AlertTriangle, ArrowRight, OctagonAlert, Lightbulb } from 'lucide-react';
 import type { Note } from '../lib/briefing';
 
 const MARK = {
   fail: <OctagonAlert className="size-4 text-fail" aria-label="Needs a look" />,
   warn: <AlertTriangle className="size-4 text-warn" aria-label="Worth a look" />,
-  run: <Sparkles className="size-4 text-run" aria-label="A suggestion" />,
+  run: <Lightbulb className="size-4 text-run" aria-label="A suggestion" />,
 } as const;
 
 // The top of Home (GLOSSARY: Briefing): the greeting and what needs you in one Display line, the

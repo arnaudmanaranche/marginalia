@@ -83,8 +83,8 @@ export function QueuePanel({ queue, nextPollAt = null, onOpen }: { queue: QueueV
     requestAnimationFrame(() => document.querySelector(`[data-task="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' }));
   };
   const pill = meas.running > 0
-    ? <LivePill tone="run" label="Running" live detail={meas.waiting > 0 ? `${meas.waiting} waiting` : undefined} />
-    : meas.waiting > 0 ? <LivePill tone="warn" label="Waiting" detail={meas.waiting} /> : <LivePill tone="idle" label="Idle" />;
+    ? <LivePill tone="run" label="Running" live />
+    : meas.waiting > 0 ? <LivePill tone="warn" label="Waiting" /> : <LivePill tone="idle" label="Idle" />;
   return (
     <Panel>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-line px-4 py-3">
@@ -101,7 +101,7 @@ export function QueuePanel({ queue, nextPollAt = null, onOpen }: { queue: QueueV
       </div>
       <QueueTrace tasks={queue.tasks} now={now} forecast={forecast} nextPoll={pollShown ? nextPoll : null} onSelect={select} />
       <div className="grid border-t border-line lg:grid-cols-2 lg:divide-x lg:divide-line">
-        <Lane title="Now and next" note="A person's request goes before a poll">
+        <Lane title="Now and next">
           {line.running.map(row)}
           {line.waiting.map(row)}
           {pollShown && <PollRow at={nextPoll!} now={now} />}
@@ -115,7 +115,7 @@ export function QueuePanel({ queue, nextPollAt = null, onOpen }: { queue: QueueV
                 <span /><StatusMark state="done" />
                 <span className="min-w-0">
                   <span className="block truncate text-sm">{quiet.length} poll{quiet.length > 1 ? 's' : ''} found nothing new</span>
-                  <span className="block truncate text-xs text-fg-muted">last one {timeAgo(quiet[0].endedAt)} · each is a tick on the clock above</span>
+                  <span className="block truncate text-xs text-fg-muted">last one {timeAgo(quiet[0].endedAt)}</span>
                 </span>
                 <ChevronRight className={cn('size-3.5 text-fg-muted transition-transform duration-200 motion-reduce:transition-none', quietOpen && 'rotate-90')} aria-hidden />
               </button>

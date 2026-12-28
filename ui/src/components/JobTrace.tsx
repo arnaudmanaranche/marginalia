@@ -39,7 +39,7 @@ export function JobTrace({ job, onOpen }: { job: Job; onOpen: (route: string) =>
       </div>
       {job.error && <p role="alert" className="mt-3 line-clamp-3 font-mono text-xs text-fail [overflow-wrap:anywhere]" title={job.error}>{job.error}</p>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
-        <span className="tabular-nums">{job.command}{job.cost && ` · $${job.cost.usd.toFixed(2)} · ${job.cost.turns} turns · ${job.cost.outputTokens.toLocaleString()} tokens`}</span>
+        <span className="tabular-nums">{job.command}{job.cost && `, $${job.cost.usd.toFixed(2)}, ${job.cost.turns} turns, ${job.cost.outputTokens.toLocaleString()} tokens`}</span>
         <Button size="sm" onClick={() => onOpen(routeOf(job))}>{job.what === 'understand' ? 'Open the project context' : 'Open the review'}<ArrowRight className="size-3.5" aria-hidden /></Button>
       </div>
     </div>

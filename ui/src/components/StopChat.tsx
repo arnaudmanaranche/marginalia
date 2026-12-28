@@ -77,8 +77,8 @@ export function StopChat({ slug, stopId }: { slug: string; stopId: string }) {
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!e.nativeEvent.isComposing && e.keyCode !== 229) send(text); } }}
             rows={1}
             maxLength={2000}
-            placeholder={speech.listening ? 'Listening…' : 'Ask about this stop'}
-            aria-label="Ask about this stop"
+            placeholder={speech.listening ? 'Listening…' : 'Ask about this chapter'}
+            aria-label="Ask about this chapter"
             className="max-h-32 min-h-7 flex-1 resize-none self-center bg-transparent py-1 text-sm leading-5 outline-none [field-sizing:content] placeholder:text-fg-subtle"
           />
           {speech.supported && (

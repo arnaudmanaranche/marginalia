@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { BookOpen, Check, RefreshCw } from 'lucide-react';
+import { BookOpen, Check, RefreshCw, ChevronRight } from 'lucide-react';
 import { LinkContext, commitUrl } from '../lib/links';
 import { useReviews } from '../lib/useReviews';
 import type { ContextState, StoredContext } from '../lib/contextApi';
@@ -41,14 +41,14 @@ export function ProjectPage({ state, error, onRetry, busy, onApprove, onLearn, f
         <div className="min-w-0">
           {/* Where this page lives: Settings, under Projects, which the top bar's Settings icon shows too. */}
           <nav aria-label="Breadcrumb" className="mb-1 text-xs text-fg-muted">
-            <a href={hrefOf(SETTINGS_ROUTE)} className="hover:text-zinc-900 dark:hover:text-zinc-100">Settings</a><span aria-hidden> › </span>Projects<span aria-hidden> › </span><span aria-current="page">{state.project}</span>
+            <a href={hrefOf(SETTINGS_ROUTE)} className="hover:text-zinc-900 dark:hover:text-zinc-100">Settings</a><ChevronRight className="mx-1 inline size-3" aria-hidden />Projects<ChevronRight className="mx-1 inline size-3" aria-hidden /><span aria-current="page">{state.project}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-semibold tracking-tight">{state.project}</h1>
-            {state.draft ? <Badge tone="warning">Draft to approve</Badge> : state.approved ? <Badge tone="success">Approved</Badge> : <Badge>Not learned yet</Badge>}
+            {state.draft ? <Badge tone="warning">Draft to approve</Badge> : state.approved ? null : <Badge>Not learned yet</Badge>}
           </div>
           <p className="mt-1 text-sm text-fg-muted">
-            {shown ? <>Learned at {repo ? <a href={commitUrl(repo, shown.commit)} target="_blank" rel="noreferrer" className="font-mono underline decoration-line-strong underline-offset-2 hover:text-fg">{shown.commit.slice(0, 8)}</a> : <span className="font-mono">{shown.commit.slice(0, 8)}</span>} on {day(shown.learnedAt)}{shown.state === 'approved' ? `, ${approvedLine(shown)}` : ''}.</> : 'What the factory knows about this project: its words, its stack, its features and what breaks the most.'}
+            {shown ? <>Learned at {repo ? <a href={commitUrl(repo, shown.commit)} target="_blank" rel="noreferrer" className="font-mono underline decoration-line-strong underline-offset-2 hover:text-fg">{shown.commit.slice(0, 8)}</a> : <span className="font-mono">{shown.commit.slice(0, 8)}</span>} on {day(shown.learnedAt)}{shown.state === 'approved' ? `, ${approvedLine(shown)}` : ''}.</> : 'What Marginalia knows about this project: its words, its stack, its features and what breaks the most.'}
           </p>
           {state.draft && state.approved && (
             <p className="mt-1 text-sm text-fg-muted">Reviews use the version {approvedLine(state.approved)} until you approve this draft.</p>

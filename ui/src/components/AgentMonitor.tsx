@@ -54,7 +54,7 @@ export function AgentMonitor({ agent, defaultFolded = false }: { agent: Agent; d
         {mark}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{agent.label}</p>
-          <p className="truncate text-xs text-fg-muted">{u?.model ?? 'Claude'}{u && u.calls > 1 ? ` · ${u.calls} sessions` : ''}</p>
+          <p className="truncate text-xs text-fg-muted">{u?.model ?? 'Claude'}{u && u.calls > 1 ? `, ${u.calls} sessions` : ''}</p>
         </div>
         <LivePill tone={pill.tone} label={pill.label} live={running} />
         {cost}
@@ -68,8 +68,8 @@ export function AgentMonitor({ agent, defaultFolded = false }: { agent: Agent; d
           <><span className="min-w-0 flex-1 truncate text-fg-muted" title={agent.step ?? undefined}>{agent.step ?? 'Thinking'}</span>{agent.startedAt && <Elapsed from={agent.startedAt} className="text-run-ink" />}</>
         ) : (
           <span className="min-w-0 flex-1 truncate">
-            {agent.state === 'failed' ? 'Failed' : agent.state === 'done' ? 'Finished' : pill.label}{took && ` in ${took}`}
-            <span className="text-fg-muted"> · {agent.calls.length} call{agent.calls.length === 1 ? '' : 's'}{agent.failedCalls > 0 && `, ${agent.failedCalls} failed`}</span>
+            {took && `Took ${took}`}
+            <span className="text-fg-muted">{took && ', '}{agent.calls.length} call{agent.calls.length === 1 ? '' : 's'}{agent.failedCalls > 0 && `, ${agent.failedCalls} failed`}</span>
           </span>
         )}
       </div>

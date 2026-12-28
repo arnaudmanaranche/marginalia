@@ -19,7 +19,7 @@ export function CleanReview({ chapters }: { chapters: TourStop[] }) {
             <li key={c.id}>
               <p className="font-medium">{i + 1}. {c.title}</p>
               {c.summary && <p className="mt-1 text-fg-muted">{c.summary}</p>}
-              {c.files.length > 0 && <p className="mt-1 break-all font-mono text-xs text-fg-subtle">{c.files.join(' · ')}</p>}
+              {c.files.length > 0 && <p className="mt-1 break-all font-mono text-xs text-fg-subtle">{c.files.join(', ')}</p>}
             </li>
           ))}
         </ol>

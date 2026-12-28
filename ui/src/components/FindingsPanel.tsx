@@ -101,7 +101,7 @@ function FindingCard({ finding, raised, compact = false, focus = null, onFocus, 
           <ChevronRight className={cn('mt-0.5 size-4 shrink-0 text-fg-subtle transition-transform motion-reduce:transition-none', expanded && 'rotate-90')} aria-hidden />
         </button>
         <RecapMark id={finding.id} />
-        {info ? <PostedBadge info={info} /> : canPost && <Button size="sm" onClick={() => setConfirming(true)} title="Add this comment to your pending review">Add</Button>}
+        {info ? <PostedBadge info={info} /> : canPost && <Button size="sm" onClick={() => setConfirming(true)} title="Add this comment to your pending review">Add to review</Button>}
       </div>
       {expanded && (
         <div className="border-t border-line px-3 pb-3 pt-2">

@@ -29,7 +29,7 @@ function BotLine({ status, connection, shownSince }: { status: BotStatus | null;
   if (status.phase === 'error') return <LivePill tone="fail" label="Last poll failed" />;
   // A poll past the budget reviews nothing: say that first, not when the next poll comes.
   if (status.budget?.over) {
-    return <LivePill tone="warn" label="Budget reached" detail={<span className="hidden sm:inline">automatic reviews wait until midnight</span>} title="A mention, or Run again (↻) on a review, still runs." />;
+    return <LivePill tone="warn" label="Budget reached" detail={<span className="hidden sm:inline">automatic reviews wait until midnight</span>} title="A mention, or Run again on a review, still runs." />;
   }
   return (
     <span title={status.lastPoll ? `Last poll ${timeAgo(status.lastPoll.at)}` : undefined}>
@@ -48,7 +48,7 @@ export function StatusBar({ status, connection, shownSince = null, streaming = t
         <button type="button" onClick={onHome} aria-label="Marginalia, Home" className="touch-target md:hidden"><Logo /></button>
         <div className="min-w-0 text-sm"><BotLine status={status} connection={connection} shownSince={shownSince} />
           {/* The API answers but the live stream is down: changes show within 30s instead of at once. */}
-          {connection === 'ok' && !streaming && <span title="The live connection dropped and is reconnecting. Until then the page checks every 30 seconds." className="ml-2 hidden text-xs text-fg-muted sm:inline">· live updates paused, checking every 30s</span>}</div>
+          {connection === 'ok' && !streaming && <span title="The live connection dropped and is reconnecting. Until then the page checks every 30 seconds." className="ml-2 hidden text-xs text-fg-muted sm:inline">Live updates paused, checking every 30s</span>}</div>
 
         <button
           onClick={onOpenPalette}

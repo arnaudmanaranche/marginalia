@@ -26,7 +26,7 @@ export function QueueTaskRow({ task, now, estimate, slot, open, onToggle, onOpen
   const left = slot ? (task.status === 'queued' ? slot.start : slot.end) - now : 0;
   const ahead = slot?.known ? `~${duration(Math.max(1000, left))}` : null;
   const facts = [named(kindOf(task)) && kindOf(task), named(task.project) && task.project, task.priority === 'high' && 'asked by a person', task.attempt > 1 && `attempt ${task.attempt} of ${task.maxAttempts}`,
-    task.jobs.length > 0 && `${task.jobs.length} job${task.jobs.length > 1 ? 's' : ''}`, cost > 0 && money(cost)].filter(Boolean).join(' · ');
+    task.jobs.length > 0 && `${task.jobs.length} job${task.jobs.length > 1 ? 's' : ''}`, cost > 0 && money(cost)].filter(Boolean).join(', ');
   return (
     <li data-task={task.id}>
       <button type="button" onClick={onToggle} aria-expanded={open} className={cn('touch-target grid w-full grid-cols-[1.5rem_1rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 text-left transition-colors duration-150', open ? 'bg-sunken/60' : 'hover:bg-sunken/40')}>
@@ -35,8 +35,8 @@ export function QueueTaskRow({ task, now, estimate, slot, open, onToggle, onOpen
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium">{task.label}</span>
           <span className="block truncate text-xs text-fg-muted">
-            {task.status === 'running' && task.detail ? <span className="text-run-ink">{task.detail} · </span> : null}
-            {task.status === 'failed' && task.error ? <span className="text-fail">{task.error} · </span> : null}
+            {task.status === 'running' && task.detail ? <span className="text-run-ink">{task.detail}. </span> : null}
+            {task.status === 'failed' && task.error ? <span className="text-fail">{task.error}. </span> : null}
             {facts}
           </span>
           {task.status === 'running' && (
@@ -47,7 +47,7 @@ export function QueueTaskRow({ task, now, estimate, slot, open, onToggle, onOpen
         </span>
         <span className="flex items-center gap-1 text-right text-xs tabular-nums text-fg-muted">
           {task.status === 'queued' ? (ahead ? <span title={`Waiting for ${duration(waitedMs(task, now))}`}>{left < 5000 ? 'starts next' : `starts in ${ahead}`}</span> : `waiting ${duration(waitedMs(task, now))}`)
-            : task.status === 'running' ? <>{duration(ran ?? 0)}{ahead && <span> · {ahead} left</span>}</> : <span title={task.endedAt ? new Date(task.endedAt).toLocaleString() : undefined}>{duration(ran ?? 0)} · {timeAgo(task.endedAt)}</span>}
+            : task.status === 'running' ? <>{duration(ran ?? 0)}{ahead && <span className="ml-2">{ahead} left</span>}</> : <span title={task.endedAt ? new Date(task.endedAt).toLocaleString() : undefined}>{duration(ran ?? 0)}<span className="ml-2">{timeAgo(task.endedAt)}</span></span>}
           <ChevronRight className={cn('size-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-90')} aria-hidden />
         </span>
       </button>
@@ -72,7 +72,7 @@ export function QueueTaskRow({ task, now, estimate, slot, open, onToggle, onOpen
                     <button type="button" onClick={() => onOpen(routeOfJob(j))} className="touch-target grid w-full grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-x-2.5 px-3 py-1.5 text-left text-xs hover:bg-sunken/40">
                       <StatusMark state={markOf(j.outcome)} size={14} />
                       <span className="truncate" title={j.slug}>{j.title ?? j.slug.slice(j.slug.indexOf('/') + 1)}</span>
-                      <span className="tabular-nums text-fg-muted">{duration((j.endedAt ? Date.parse(j.endedAt) : now) - Date.parse(j.startedAt))}{j.costUsd !== null && ` · ${money(j.costUsd)}`}</span>
+                      <span className="tabular-nums text-fg-muted">{duration((j.endedAt ? Date.parse(j.endedAt) : now) - Date.parse(j.startedAt))}{j.costUsd !== null && <span className="ml-2">{money(j.costUsd)}</span>}</span>
                     </button>
                   </li>
                 ))}

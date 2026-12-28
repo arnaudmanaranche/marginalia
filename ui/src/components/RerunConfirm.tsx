@@ -38,7 +38,7 @@ export function RerunConfirm({ kind, estimateUsd, leftUsd, locked, reviewing, re
   }, [armed]);
   useEffect(() => setArmed(false), [resetKey, locked]);
   const left = leftUsd != null ? `${money(leftUsd)} left today` : null;
-  const cost = [estimateUsd !== null ? `about ${money(estimateUsd)}` : null, left].filter(Boolean).join(' · ');
+  const cost = [estimateUsd !== null ? `about ${money(estimateUsd)}` : null, left].filter(Boolean).join(', ');
   const verb = kind === 'comments' ? 'Triage again' : 'Run again';
   const what = kind === 'comments' ? 'Triage the reviewer comments again on the current head of the MR' : kind === 'own' ? 'Review your work again on its current head' : 'Run the review again on the current head of the MR';
   return (

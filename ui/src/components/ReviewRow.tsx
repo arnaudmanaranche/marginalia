@@ -40,11 +40,13 @@ export function ReviewRow({ item, unread, reviewing = false, held = false, arriv
   return (
     <m.li
       layout="position"
+      // The title is the keyboard way in; a click anywhere else on the row opens it too.
+      onClick={(e) => { if (!(e.target as Element).closest('a,button')) location.hash = hrefOf(item.slug); }}
       initial={arrived ? { opacity: 0, y: -12 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: EASE_OUT }}
       className={cn(
-        'group/row flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-sm transition-colors motion-reduce:transition-none',
+        'flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-sm transition-colors motion-reduce:transition-none',
         // The glow comes on at once and fades out slowly, so the eye catches it and then lets go.
         arrived || changed ? 'bg-run/20 duration-150' : 'bg-surface duration-1000',
         'hover:bg-sunken/40',
@@ -60,7 +62,7 @@ export function ReviewRow({ item, unread, reviewing = false, held = false, arriv
       {reviewing && <LivePill tone="run" label="Reviewing" live title="Open it to follow the run" />}
       {/* Past the budget a queued MR waits for midnight: "Queued" would promise a run that is not coming. */}
       {!reviewing && item.awaiting === 'queued' && (held
-        ? <LivePill tone="warn" label="Waits for tomorrow" title="Today's budget is spent. Open it and use Run again (↻) to run it now." />
+        ? <LivePill tone="warn" label="Waits for tomorrow" title="Today's budget is spent. Open it and use Run again to run it now." />
         : <LivePill tone="idle" label="Queued" title="The bot reviews it in this poll: open it to follow the run" />)}
       {!reviewing && item.hold && <LivePill tone="idle" label="Not reviewed" title={item.hold} />}
       {!reviewing && item.awaiting === 'failed' && (item.failure?.transient
@@ -78,7 +80,7 @@ export function ReviewRow({ item, unread, reviewing = false, held = false, arriv
       {item.risk !== 'low' && <RiskBadge level={item.risk ?? null} />}
       {/* My own MR gets no verdict from me: I answer it, I do not review it. */}
       {item.kind !== 'comments' && <VerdictBadge verdict={item.verdict} />}
-      <span className="flex w-24 shrink-0 items-center justify-end gap-1 whitespace-nowrap text-xs text-fg-muted">{timeAgo(item.reviewedAt)}<ChevronRight className="size-3.5 opacity-0 transition-opacity duration-150 group-hover/row:opacity-100" aria-hidden /></span>
+      <span className="flex w-24 shrink-0 items-center justify-end gap-1 whitespace-nowrap text-xs text-fg-muted">{timeAgo(item.reviewedAt)}<ChevronRight className="size-3.5 text-fg-subtle" aria-hidden /></span>
     </m.li>
   );
 }

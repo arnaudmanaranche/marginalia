@@ -31,4 +31,4 @@ export function recapParts(counts: RecapCounts): RecapPart[] {
 }
 
 // "3 addressed · 1 contested · 2 new", or '' when there is nothing to say.
-export const recapLine = (counts: RecapCounts) => recapParts(counts).map((p) => `${p.count} ${p.label}`).join(' · ');
+export const recapLine = (counts: RecapCounts) => recapParts(counts).map((p) => `${p.count} ${p.label}`).join(', ');

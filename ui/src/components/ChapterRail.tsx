@@ -57,7 +57,7 @@ export function ChapterRail({ stops, findings, index, direction, onGo, wide = fa
                   </m.div>
                 ) : (
                   <button type="button" onClick={() => onGo(i)} title={stop.title} className={cn('touch-target block w-full truncate text-left text-sm leading-5', i < index ? 'text-fg-muted' : 'text-zinc-900 hover:underline dark:text-zinc-100')}>
-                    {stop.title}{stop.supporting && <span className="text-fg-muted"> · supporting</span>}
+                    {stop.title}{stop.supporting && <span className="text-fg-muted"> (supporting)</span>}
                   </button>
                 )}
               </TimelineItem>

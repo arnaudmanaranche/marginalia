@@ -139,7 +139,7 @@ function ReplyCard({ slug, thread, drafted, sent, fixes, onFixes, locked, reload
               <input type="checkbox" checked={resolve} disabled={!thread.resolvable} onChange={(e) => setResolve(e.target.checked)} />
               Resolve the thread
             </label>
-            <Button size="sm" variant="primary" disabled={busy || locked || waitingForPush || !text.trim()} onClick={add}>
+            <Button size="sm" disabled={busy || locked || waitingForPush || !text.trim()} onClick={add}>
               {busy ? <Spinner className="size-3.5" /> : <ReplyIcon className="size-3.5" />}Add reply
             </Button>
           </div>

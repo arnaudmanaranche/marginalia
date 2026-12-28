@@ -23,7 +23,7 @@ export function InboxList({ proposals, selected, onSelect }: { proposals: Propos
               {/* The MR opens its review here; its number opens it on GitLab. */}
               <a href={hrefOf(first.slug)} title={`Open the review of ${first.mrTitle}`} className="min-w-0 truncate font-medium hover:underline">{first.mrTitle}</a>
               <span className="shrink-0 tabular-nums text-fg-muted">
-                {first.webUrl ? <a href={first.webUrl} target="_blank" rel="noreferrer" title="Open the MR on GitLab" className="hover:text-fg hover:underline">!{first.iid}</a> : `!${first.iid}`} · {group.length}
+                {first.webUrl ? <a href={first.webUrl} target="_blank" rel="noreferrer" title="Open the MR on GitLab" className="hover:text-fg hover:underline">!{first.iid}</a> : `!${first.iid}`} <span className="ml-1.5" title="Proposed comments">{group.length}</span>
               </span>
             </h2>
             <ul className="space-y-px">

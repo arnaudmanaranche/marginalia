@@ -67,7 +67,7 @@ export function ProposalPane({ proposal: p, canPost, busy, onDismiss, onMove, on
       <div className="space-y-4 px-5 py-4">
         {p.body && p.body !== p.title && <NoteMarkdown className="text-sm text-fg-muted">{p.body}</NoteMarkdown>}
         <div>
-          <p className="mb-1.5 text-xs text-fg-muted">The comment{edited ? ' · edited' : ''}</p>
+          <p className="mb-1.5 text-xs text-fg-muted">The comment{edited ? ' (edited)' : ''}</p>
           {editing ? (
             <textarea
               autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setEditing(false)} aria-label="Edit the comment"

@@ -16,7 +16,7 @@ export function ReportSections({ intro, sections, firstSupporting, isOpen, setOv
       {intro.trim() && <Md>{intro}</Md>}
       {sections.map((s) => (
         <Fragment key={s.id}>
-          {s.id === firstSupporting && <p className="px-1 pt-3 text-xs font-medium uppercase tracking-wide text-fg-subtle">Supporting detail</p>}
+          {s.id === firstSupporting && <p className="px-1 pt-3 text-xs font-medium text-fg-muted">Supporting detail</p>}
           <CollapsibleCard id={s.id} title={s.title} open={isOpen(s)} onOpenChange={(o) => setOverrides((prev) => ({ ...prev, [s.id]: o }))}>
             {/at a glance/i.test(s.title) ? <GlanceBody body={s.body} /> : <Md>{s.body}</Md>}
           </CollapsibleCard>

@@ -27,7 +27,7 @@ export function AgentFindings({ swarm, title = 'Chapter reviewers' }: { swarm: S
     <section aria-label={title} className="overflow-hidden rounded-xl border border-line bg-surface">
       <header className="flex items-center justify-between gap-3 border-b border-line px-3 py-2">
         <h3 className="text-sm font-medium">{title}</h3>
-        <span className="text-xs tabular-nums text-fg-muted">{done} of {swarm.agents.length} done · {swarm.found.length} found</span>
+        <span className="text-xs tabular-nums text-fg-muted">{done} of {swarm.agents.length} done, {swarm.found.length} found</span>
       </header>
       <ul className="divide-y divide-line">
         {swarm.agents.map((a) => {
@@ -47,7 +47,7 @@ export function AgentFindings({ swarm, title = 'Chapter reviewers' }: { swarm: S
                   </span>
                 </span>
                 <span className="text-right tabular-nums text-fg-muted">
-                  <span className="hidden sm:inline">{a.calls.length} calls · </span>{mine} found{took && <span className="hidden sm:inline"> · {took}</span>}
+                  <span className="hidden sm:inline">{a.calls.length} calls, </span>{mine} found{took && <span className="hidden sm:inline">, {took}</span>}
                 </span>
               </button>
             </li>
@@ -55,8 +55,8 @@ export function AgentFindings({ swarm, title = 'Chapter reviewers' }: { swarm: S
         })}
       </ul>
       <div className="border-t border-line">
-        <h4 className="bg-sunken/40 px-3 py-1 text-[11px] font-medium uppercase tracking-wide text-fg-muted">
-          Found{only ? ` · ${labelOf(only)}` : ''}
+        <h4 className="bg-sunken/40 px-3 py-1 text-[11px] font-medium text-fg-muted">
+          Found{only ? ` in ${labelOf(only)}` : ''}
         </h4>
         {feed.length === 0 ? (
           <p className="px-3 py-2.5 text-xs text-fg-muted">{running || swarm.agents.some((a) => a.state === 'pending') ? 'Nothing found yet: findings show here as each chapter ends.' : only ? 'This chapter found nothing.' : 'The chapters found nothing.'}</p>
@@ -70,8 +70,8 @@ export function AgentFindings({ swarm, title = 'Chapter reviewers' }: { swarm: S
                   <span className="min-w-0">
                     <span className="block truncate text-sm"><span className="sr-only">{f.severity}: </span>{f.title}</span>
                     <span className="block truncate text-fg-muted">
-                      <span className="capitalize">{f.severity}</span>{!only && ` · ${labelOf(f.stage)}`}
-                      {f.path && <span className="hidden font-mono sm:inline"> · {f.path}{f.line ? `:${f.line}` : ''}</span>}
+                      <span className="capitalize">{f.severity}</span>{!only && <span className="ml-2">{labelOf(f.stage)}</span>}
+                      {f.path && <span className="ml-2 hidden font-mono sm:inline">{f.path}{f.line ? `:${f.line}` : ''}</span>}
                     </span>
                   </span>
                   <span className="text-fg-muted" title={new Date(f.at).toLocaleString()}>{timeAgo(f.at)}</span>

@@ -28,7 +28,7 @@ export function InboxPage({ proposals, canPost, error, onRetry, busyId, onDismis
     <div className="mx-auto max-w-7xl px-6 py-8">
       <h1 className="text-3xl font-semibold tracking-tight">Inbox</h1>
       <p className="mt-1 text-fg-muted">
-        {proposals && (proposals.length === 0 ? 'Nothing waits for a decision.' : `${proposals.length} proposed comment${proposals.length > 1 ? 's' : ''} wait for a decision.`)}
+        {proposals && (proposals.length === 0 ? null : `${proposals.length} proposed comment${proposals.length > 1 ? 's' : ''} wait for a decision.`)}
         {proposals && !canPost && ' Posting is off in this studio: you can read, copy and dismiss.'}
       </p>
       {error && !proposals ? (
