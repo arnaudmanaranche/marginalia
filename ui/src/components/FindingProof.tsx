@@ -1,6 +1,7 @@
 import type { ReproductionStatus, Verification } from '../lib/api';
 import { Badge } from './ui/Badge';
 import { ProofArtifacts } from './ProofArtifacts';
+import { Tip } from './ds/Tip';
 
 const STATUS = {
   reproduced: { label: 'Reproduced', tone: 'danger', hint: 'Running the project showed it.' },
@@ -17,7 +18,7 @@ export function FindingProof({ verification }: { verification?: Verification }) 
   if (verification.status === 'skipped') return <p className="mt-2 text-xs text-fg-muted">{label}: {verification.evidence}</p>;
   return (
     <div className="mt-2 text-xs">
-      <p title={hint}><Badge tone={tone}>{label}</Badge></p>
+      <p>{hint ? <Tip text={hint}><Badge tone={tone}>{label}</Badge></Tip> : <Badge tone={tone}>{label}</Badge>}</p>
       {verification.evidence && <p className="mt-1.5 leading-relaxed [overflow-wrap:anywhere]">{verification.evidence}</p>}
       <ProofArtifacts artifacts={verification.artifacts} />
       {verification.command && <p className="mt-1.5 text-fg-muted">Command: <code className="font-mono [overflow-wrap:anywhere]">{verification.command}</code></p>}

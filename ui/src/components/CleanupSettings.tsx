@@ -13,7 +13,7 @@ export function CleanupSettings() {
   const { data: orphans, error, retry } = useOrphans();
   const archive = useArchiveOrphans();
   const run = (list: OrphanRun[]) => archive.mutate(list.map((o) => o.slug), {
-    onSuccess: ({ archived }) => toast.success(archived.length === 1 ? 'Archived 1 job' : `Archived ${archived.length} jobs`),
+    onSuccess: ({ archived }) => toast.success(archived.length === 1 ? 'Archived 1 job' : `Archived ${archived.length} jobs`, { description: 'Moved to the archive folder. Nothing was deleted.' }),
     onError: (e) => toast.error('Could not archive', { description: e.message }),
   });
   const busy = archive.isPending;

@@ -15,7 +15,9 @@ export function HomeBriefing({ count, known, notes, onOpen }: {
   return (
     <header>
       {/* "Nothing needs you" only once every source answered: before that it would be a false all-clear. */}
-      <h1 className="text-3xl font-semibold tracking-tight">{known && count === 0 ? 'Nothing needs you' : 'Needs you'}</h1>
+      {known || count > 0
+        ? <h1 className="text-3xl font-semibold tracking-tight">{count === 0 ? 'Nothing needs you' : 'Needs you'}</h1>
+        : <div aria-busy="true" aria-label="Counting what needs you" className="h-9 w-48 animate-pulse rounded-lg bg-sunken motion-reduce:animate-none" />}
       {notes.length > 0 && (
         <ul aria-label="Worth knowing" className="mt-5 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {notes.map((n) => (

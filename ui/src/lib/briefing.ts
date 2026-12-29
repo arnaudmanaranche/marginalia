@@ -57,7 +57,7 @@ export function notesOf(input: BriefingInput): Note[] {
   for (const j of recent) if (j.outcome === 'failed' && j.failure) kinds.set(j.failure.kind, [...(kinds.get(j.failure.kind) ?? []), j]);
   const repeat = [...kinds.values()].filter((js) => js.length >= 2 && now - t(js[0].endedAt ?? js[0].startedAt) < DAY).sort((a, b) => b.length - a.length)[0];
   if (repeat) notes.push({ id: 'repeat', tone: 'fail', text: `The same failure hit ${repeat.length} of the last ${recent.length} jobs: ${repeat[0].failure!.title}.`, route: ACTIVITY_ROUTE, action: 'Open Activity' });
-  if (waiting > BACKLOG) notes.push({ id: 'backlog', tone: 'warn', text: `${waiting} jobs are waiting.`, route: QUEUE_ROUTE, action: 'Open Queue' });
+  if (waiting > BACKLOG) notes.push({ id: 'backlog', tone: 'warn', text: `${waiting} tasks are waiting.`, route: QUEUE_ROUTE, action: 'Open Queue' });
   // A project with neither an approved context nor a draft: its reviews know nothing of its critical paths.
   for (const p of projects) {
     const c = contexts.find((x) => x.project === p);

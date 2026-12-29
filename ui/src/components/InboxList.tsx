@@ -33,7 +33,7 @@ export function InboxList({ proposals, selected, onSelect }: { proposals: Propos
                   <li key={p.findingId}>
                     <button
                       type="button" aria-current={on ? 'true' : undefined} onClick={() => onSelect(keyOf(p))}
-                      className={cn('touch-target flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors duration-150', on ? 'bg-sunken' : 'hover:bg-sunken/60')}
+                      className={cn('touch-target flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors duration-150', on ? 'bg-sunken ring-1 ring-inset ring-fg-subtle' : 'hover:bg-sunken/60')}
                     >
                       <SeverityDot level={p.severity} className="mt-1.5" />
                       <span className="min-w-0 flex-1">

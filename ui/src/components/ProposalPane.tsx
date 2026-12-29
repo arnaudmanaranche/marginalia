@@ -44,9 +44,9 @@ export function ProposalPane({ proposal: p, canPost, busy, onDismiss, onMove, on
           <SeverityBadge level={p.severity} />
           <h2 className="min-w-0 text-base font-medium">{p.title}</h2>
         </div>
-        {p.path && (
-          <button type="button" onClick={() => onOpen(findingRoute(p.slug, p.findingId))} title={['Open in the review', p.criticalPaths.length > 0 && `Touches ${p.criticalPaths.join(', ')}`].filter(Boolean).join('\n')} className="mt-1 inline-flex min-h-6 items-center text-left font-mono text-xs text-fg-muted underline decoration-line-strong underline-offset-2 [overflow-wrap:anywhere] hover:text-zinc-900 hover:decoration-current dark:hover:text-zinc-100">
-            {p.path}{p.line ? `:${p.line}` : ''}
+        {(p.path || p.criticalPaths.length > 0) && (
+          <button type="button" onClick={() => onOpen(findingRoute(p.slug, p.findingId))} data-tip={['Open in the review', p.criticalPaths.length > 0 && `Touches ${p.criticalPaths.join(', ')}`].filter(Boolean).join('\n')} className="mt-1 inline-flex min-h-6 items-center text-left font-mono text-xs text-fg-muted underline decoration-line-strong underline-offset-2 [overflow-wrap:anywhere] hover:text-zinc-900 hover:decoration-current dark:hover:text-zinc-100">
+            {p.path ? `${p.path}${p.line ? `:${p.line}` : ''}` : 'Open in the review'}
           </button>
         )}
       </header>

@@ -30,7 +30,9 @@ The words below are the only ones the code, the docs and the studio use for thes
 
 **Briefing**: the notes at the top of Home (ADR 0012) that the studio draws from the reviews, jobs, queue and budget when something stands out (spend well above a usual day, the same failure repeating, a backlog, a project with no approved context). A note is said only when it is true and worth acting on.
 
-**Approval**: a person's decision on a write the factory proposes: approve as-is, edit then approve, or dismiss. Nothing reaches GitLab without an approval or a mention. Sending your review on an MR settles the proposals you left out of it: they leave the approvals inbox until the MR comes back to you (its author pushes or answers).
+**Inbox**: the screen listing every comment proposed on someone else's MR, waiting to be added to your review or dismissed.
+
+**Approval**: a person's decision on a write the factory proposes: approve as-is, edit then approve, or dismiss. Nothing reaches GitLab without an approval or a mention. Sending your review on an MR settles the proposals you left out of it: they leave the Inbox until the MR comes back to you (its author pushes or answers).
 
 **Finding outcome**: what happened to a finding: posted as-is, edited, dismissed, or fixed before the MR. The review line's measure.
 

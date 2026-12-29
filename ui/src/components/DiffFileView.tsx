@@ -63,7 +63,7 @@ export function DiffFileView({ file, findings, threads, defaultOpen, focus, jump
         <span className="shrink-0 font-mono text-fail">-{file.deletions}</span>
       </button>
       {open && (file.omitted ? (
-        <p className="px-3 py-2 text-xs text-fg-muted">Diff too large. Open it in GitLab.</p>
+        <p className="px-3 py-2 text-xs text-fg-muted">Diff unavailable. Open it in GitLab.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse font-mono text-xs leading-5">
@@ -98,7 +98,7 @@ export function DiffFileView({ file, findings, threads, defaultOpen, focus, jump
           </table>
           {loose.length > 0 && (
             <div className="space-y-2 border-t border-line p-3">
-              <p className="text-xs text-fg-muted">Comments on other lines</p>
+              <p className="text-xs text-fg-muted">Comments not on a diff line</p>
               {loose.map((t) => <ThreadCard key={t.id} thread={t} showPlace flash={flashed === t.id} />)}
             </div>
           )}

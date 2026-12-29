@@ -2,11 +2,11 @@ import { cn } from '../../lib/utils';
 
 // One choice among a few, as a row of segments (a filter, a view). The chosen one sits raised on
 // the surface. A radio group for assistive technology.
-export function Segmented<T extends string>({ options, value, onChange, label }: {
-  options: { id: T; label: string }[]; value: T; onChange: (id: T) => void; label: string;
+export function Segmented<T extends string>({ options, value, onChange, label, describedBy }: {
+  options: { id: T; label: string }[]; value: T; onChange: (id: T) => void; label: string; describedBy?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-0.5 rounded-lg bg-sunken p-0.5">
+    <div role="radiogroup" aria-label={label} aria-describedby={describedBy} className="inline-flex flex-wrap gap-0.5 rounded-lg bg-sunken p-0.5">
       {options.map((o) => {
         const on = o.id === value;
         return (

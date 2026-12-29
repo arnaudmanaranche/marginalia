@@ -98,7 +98,7 @@ function ReplyCard({ slug, thread, drafted, sent, fixes, onFixes, locked, reload
   };
 
   return (
-    <div className={cn('space-y-2 rounded-lg py-3', selected && '-mx-2 bg-sunken px-2')}>
+    <div className={cn('space-y-2 rounded-lg py-3', selected && '-mx-2 bg-sunken px-2 ring-1 ring-inset ring-fg-subtle')}>
       <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
         {thread.path && onSelect ? (
           <button onClick={() => onSelect(thread.id)} title="Show it in the diff" aria-pressed={selected} className="inline-flex min-w-0 items-center gap-1.5 rounded text-left hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">

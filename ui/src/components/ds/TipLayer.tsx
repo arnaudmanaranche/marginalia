@@ -62,11 +62,17 @@ export function TipLayer() {
       const el = target(e);
       if (el && (e.target as HTMLElement).matches(':focus-visible')) show(el, 0);
     };
+    // A finger has no hover: a tap on words that carry a tip shows it. A control does its own job.
+    const onTap = (e: PointerEvent) => {
+      const el = e.pointerType === 'touch' ? target(e) : null;
+      if (el && !el.closest('a, button, input, select, textarea')) show(el, 0);
+    };
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && hide();
     document.addEventListener('pointerover', onOver);
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', hide);
     document.addEventListener('pointerdown', hide);
+    document.addEventListener('pointerup', onTap);
     document.addEventListener('keydown', onKey);
     window.addEventListener('scroll', hide, true);
     return () => {
@@ -75,13 +81,14 @@ export function TipLayer() {
       document.removeEventListener('focusin', onFocus);
       document.removeEventListener('focusout', hide);
       document.removeEventListener('pointerdown', hide);
+      document.removeEventListener('pointerup', onTap);
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('scroll', hide, true);
     };
   }, []);
   if (!tip) return null;
   return (
-    <div role="tooltip" data-tip-layer className={`fixed z-[60] max-w-72 -translate-x-1/2 rounded-md border border-line bg-surface px-2 py-1 text-xs shadow-lg shadow-black/20 motion-safe:animate-[fade-in_120ms_ease-out] ${tip.below ? '' : '-translate-y-full'}`} style={{ left: tip.x, top: tip.y }}>
+    <div role="tooltip" data-tip-layer className={`fixed z-[60] max-w-72 whitespace-pre-line -translate-x-1/2 rounded-md border border-line bg-surface px-2 py-1 text-xs shadow-lg shadow-black/20 motion-safe:animate-[fade-in_120ms_ease-out] ${tip.below ? '' : '-translate-y-full'}`} style={{ left: tip.x, top: tip.y }}>
       {tip.text}
     </div>
   );

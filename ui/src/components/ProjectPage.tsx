@@ -7,6 +7,7 @@ import { useContextActions, useProjectContext } from '../lib/contextApi';
 import { toast } from '../lib/toast';
 import { ContextSections } from './ContextSections';
 import { Badge } from './ui/Badge';
+import { Tip } from './ds/Tip';
 import { Button } from './ui/Button';
 import { Spinner } from './ds/Spinner';
 
@@ -39,9 +40,9 @@ export function ProjectPage({ state, error, onRetry, busy, onApprove, onLearn, f
     <div className="mx-auto max-w-5xl px-6 py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <h1 data-tip={shown ? history(shown) : undefined} className="text-3xl font-semibold tracking-tight">{state.project}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{shown ? <Tip text={history(shown)}>{state.project}</Tip> : state.project}</h1>
           {state.draft && (
-            <span data-tip={state.approved ? 'Reviews use the last approved version until you approve this draft.' : 'Reviews do not use it until you approve it.'} className="inline-flex"><Badge tone="warning">Draft to approve</Badge></span>
+            <Tip text={state.approved ? 'Reviews use the last approved version until you approve this draft.' : 'Reviews do not use it until you approve it.'} className="inline-flex"><Badge tone="warning">Draft to approve</Badge></Tip>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">

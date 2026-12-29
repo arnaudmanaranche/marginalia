@@ -23,7 +23,7 @@ export function ConfirmPost({ iid, text, target, onCancel, onConfirm, fallbackRe
         <h2 id="confirm-post-title" className="text-base font-semibold">Add this comment to your review of !{iid}?</h2>
         <p className="mt-1 text-sm text-fg-muted">Nobody sees it until you submit the review.</p>
         <p className="mt-1 text-sm text-fg-muted">
-          {target ? <>On <code className="rounded bg-sunken px-1 py-0.5 text-[0.85em] [overflow-wrap:anywhere]">{target.path}{target.line ? `:${target.line}` : ''}</code></> : 'General comment'}
+          {target ? <>On <code className="rounded bg-sunken px-1 py-0.5 text-[0.85em] [overflow-wrap:anywhere]">{target.path}{target.line ? `:${target.line}` : ''}</code>{target.line ? '' : ' (whole file)'}</> : 'General comment'}
         </p>
         <pre id="confirm-post-text" tabIndex={0} aria-label="Comment text" className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg bg-canvas p-3 text-sm">{text}</pre>
         <div className="mt-4 flex justify-end gap-2">

@@ -76,12 +76,13 @@ export function ConfirmSubmit({ slug, iid, count, canVerdict, reload, onCancel, 
             <div role="radiogroup" aria-label="Your review">
               <div className="grid grid-cols-3 gap-2">
                 {ACTIONS.map(({ value, label, hint, Icon, on }) => (
-                  <label key={value} title={hint} className={cn('flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500/50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60', action === value ? on : 'border-zinc-200 text-fg-muted hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800')}>
-                    <input type="radio" name="review-action" value={value} checked={action === value} onChange={() => setAction(value)} className="sr-only" />
+                  <label key={value} data-tip={hint} className={cn('flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500/50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60', action === value ? on : 'border-zinc-200 text-fg-muted hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800')}>
+                    <input type="radio" name="review-action" value={value} checked={action === value} onChange={() => setAction(value)} aria-describedby={`review-action-${value}`} className="sr-only" />
                     <Icon className="size-4" aria-hidden />{label}
                   </label>
                 ))}
               </div>
+              {ACTIONS.map(({ value, hint }) => <p key={value} id={`review-action-${value}`} className="sr-only">{hint}</p>)}
             </div>
           )}
           <div>

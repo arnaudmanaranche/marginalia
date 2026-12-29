@@ -16,7 +16,7 @@ export function AppearanceSettings() {
   return (
     <SettingGroup title="This browser" tip="Applied at once and kept in this browser only.">
       <SettingRow label="Theme" hint="System follows your device." hintId="setting-theme-hint">
-        <Segmented label="Theme" options={CHOICES} value={theme} onChange={setTheme} />
+        <Segmented label="Theme" describedBy="setting-theme-hint" options={CHOICES} value={theme} onChange={setTheme} />
       </SettingRow>
       <SettingRow label="Sounds" htmlFor="setting-sounds" hintId="setting-sounds-hint" hint="Plays when an MR arrives, a job ends, someone comments on your MR, or your action succeeds or fails.">
         <Button variant="ghost" size="sm" disabled={!sounds} onClick={() => play('arrive')}><Volume2 className="size-3.5" />Play a sample</Button>

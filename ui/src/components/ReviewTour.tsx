@@ -128,7 +128,7 @@ export function ReviewTour({ stops, findings, post, diff: source, showFullDiff, 
     </section>
     {source && <SplitHandle width={width} onWidth={setWidth} container={grid} />}
     {source && <div ref={diffPane} className="min-w-0 lg:h-full lg:flex-1 lg:overflow-y-auto lg:pr-1">
-      <DiffPane showAll={showFullDiff} shapeId={diffShapeId(source?.slug ?? null, stopId, scope)} state={diff} findings={findings} threads={threads} focus={focus} scope={scope} pushes={pushes} onFrom={setPicked} onReport={onReport} onSelectFinding={(id) => { if (!onIntro) return select(id, 'diff'); pending.current = id; setIndex(intro); }} onRetry={retryDiff} />
+      <DiffPane showAll={showFullDiff} shapeId={diffShapeId(source?.slug ?? null, stopId, scope)} state={diff} findings={findings} threads={threads} focus={focus} scope={scope} pushes={pushes} onFrom={setPicked} onReport={onReport} onSelectFinding={(id) => { if (!onIntro) return select(id, 'diff'); const found = stops.findIndex((s) => s.findingIds.includes(id)); pending.current = id; setIndex(Math.max(found, 0) + intro); }} onRetry={retryDiff} />
     </div>}
     </div>
   );

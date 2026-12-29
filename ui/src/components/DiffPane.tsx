@@ -6,6 +6,7 @@ import { DIFF_SAMPLE_STATE, type ReadyDiff } from '../lib/diffSample';
 import { DiffFileView } from './DiffFileView';
 import type { Focus } from '../lib/tourFocus';
 import { Button } from './ui/Button';
+import { Tip } from './ds/Tip';
 import type { DiffScope } from '../lib/useMrDiff';
 import { PushTimeline, offersChoice } from './PushTimeline';
 import { FileStrip } from './FileStrip';
@@ -54,7 +55,7 @@ export function DiffPane({ showAll, shapeId, state, findings, focus, threads: al
             {shown.map((f, i) => <DiffFileView key={f.path} file={f} findings={inline} threads={since ? [] : threads} defaultOpen={i < 3} focus={focus} jump={jump} onSelectFinding={onSelectFinding} />)}
           </div>
         )}
-        {hidden > 0 && shown.length > 0 && <p className="mt-3 text-xs text-fg-muted"><span title="Change this in Settings">{hidden} file{hidden === 1 ? '' : 's'} without comments hidden</span></p>}
+        {hidden > 0 && shown.length > 0 && <p className="mt-3 text-xs text-fg-muted"><Tip text="Turn on “Show the full diff” in Settings to see them.">{hidden} file{hidden === 1 ? '' : 's'} without comments hidden</Tip></p>}
       </>
     );
   };

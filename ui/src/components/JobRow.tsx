@@ -24,7 +24,7 @@ export function JobRow({ job, showProject, open, fresh = false, repeats = 1, tar
             {state.tone !== 'done' && <span className={cn('truncate', TEXT[state.tone])}>{state.label}</span>}
             {job.what !== 'review' && <span className="shrink-0">{WHAT[job.what]}</span>}
             {job.iid !== null && <span className="shrink-0">!{job.iid}</span>}
-            {showProject && <span className="shrink-0">{job.project}</span>}
+            {showProject && <span className="min-w-0 truncate" title={job.project}>{job.project}</span>}
             {repeats > 1 && <span className="shrink-0 tabular-nums" title={job.outcome === 'failed' ? `Failed ${repeats} times in a row for this reason; the latest is shown` : `Skipped ${repeats} times in a row; the latest is shown`}>×{repeats}{targets > 1 ? ` on ${targets} ${targetWord}` : ''}</span>}
           </span>
         </span>

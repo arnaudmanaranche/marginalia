@@ -9,3 +9,10 @@ Home had become a list for its own sake. Under one line that needed a person sat
 3. **Home opens on a briefing** (GLOSSARY: Briefing): a greeting, one sentence on what changed since you last looked, and only the notes that stand out. Then what needs you, ranked by what matters (critical findings and high risk before the rest), each row saying why. Beside it, the bot's day in brief: what it spent, ran and failed today, the queue's next steps and the last jobs, each leading to its page.
 
 What stays from 0007: Home is where a person sees what needs them and what runs; nothing that waits on someone else is listed as theirs.
+
+## Amendment: Home keeps only what needs a person
+
+Home no longer greets, no longer says what changed since the last visit, and has no side column:
+it is the list of what needs you, the notes that stand out, and the jobs running now. The figures of
+the day and the queue were already on Queue, the jobs on Activity. The Approvals screen is named
+Inbox.

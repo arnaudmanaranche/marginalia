@@ -49,13 +49,15 @@ function Where({ label, items, plain = false }: { label: string; items?: string[
 const SHOWN = 5;
 
 // `focus`: the index of an item a link pointed at, which must be on screen even past the cap.
-function Section({ id, title, tip, children, focus = -1 }: { id: string; title: string; tip?: string; children: React.ReactNode[]; focus?: number }) {
+function Section({ id, title, tip, children, focus = -1, ordered = false }: { ordered?: boolean; id: string; title: string; tip?: string; children: React.ReactNode[]; focus?: number }) {
   const [more, setMore] = useState(false);
   const all = more || focus >= SHOWN;
+  // Only the critical paths are ranked.
+  const List = ordered ? 'ol' : 'ul';
   return (
     <section aria-labelledby={id} className="mt-8">
       <h2 id={id} data-tip={tip} className="w-fit text-base font-medium">{title}</h2>
-      <ol className="mt-2 divide-y divide-line">{all ? children : children.slice(0, SHOWN)}</ol>
+      <List className="mt-2 divide-y divide-line">{all ? children : children.slice(0, SHOWN)}</List>
       {!all && children.length > SHOWN && <Button size="sm" variant="ghost" onClick={() => setMore(true)}>Show more</Button>}
     </section>
   );
@@ -149,7 +151,7 @@ export function ContextSections({ context, focusPath = null }: { context: Projec
   return (
     <>
       <p className="mt-6 text-base leading-7">{context.summary}</p>
-      <Section id="ctx-paths" title="Critical paths" tip="Most important first." focus={paths.findIndex((p) => p.name === focusPath)}>
+      <Section ordered id="ctx-paths" title="Critical paths" tip="Most important first." focus={paths.findIndex((p) => p.name === focusPath)}>
         {paths.map((p) => <Path key={p.name} path={p} focused={p.name === focusPath} />)}
       </Section>
       <Section id="ctx-glossary" title="Glossary">{context.glossary.map((t) => <Term key={t.name} term={t} />)}</Section>
