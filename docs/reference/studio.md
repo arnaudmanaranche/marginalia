@@ -48,6 +48,17 @@ Your own MRs are not behind the flag: there you reply and push (see the triage a
 follow the OS, as in the studio. `npm --prefix ui run build-storybook` builds a static copy
 (`ui/storybook-static`, gitignored).
 
+**Marginalia UI.** A site that shows the same components to someone who wants to use them:
+`npm run showcase` (port 4480), code in `ui/showcase`. `npm --workspace ui run build-showcase` builds it
+into `ui/showcase-dist` (gitignored), which works from any static host at any path; the bot does not ship it.
+- A component is an entry in `showcase/catalogue/components.tsx`. Its examples are files of
+  `showcase/examples`, and the Code tab prints that same file. A new file in `components/ds` or
+  `components/ui` without an entry fails `npm run test:ui`.
+- A block is an entry in `showcase/catalogue/blocks.tsx` and draws its Storybook stories.
+- The site is also a shadcn registry (`showcase/registry.mjs`): `r/<name>.json` holds a component, every
+  file it imports and `src/tokens.css`. A component that imports `lib/api.ts` or the contract is shown but
+  not installable.
+
 **API contract.** The server is a Hono app (`api/src/http/app.ts`, routes in `api/src/http/routes-*.ts`).
 Every request body is validated with the zod schemas in `packages/contract/src` (`@worldia/marginalia-contract`), and the OpenAPI 3.1
 document is generated from those same schemas: with the studio running, read it at
