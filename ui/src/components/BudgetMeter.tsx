@@ -39,7 +39,7 @@ export function BudgetMeter({ budget, className }: { budget: Budget; className?:
         </span>
         {more && <ChevronDown className={cn('size-3.5 shrink-0 text-fg-subtle transition-transform duration-200 group-hover:text-fg motion-reduce:transition-none', open && 'rotate-180')} aria-hidden />}
       </button>
-      {budget.over && <p className="mt-1.5 text-xs text-fail">Automatic reviews and replies resume at midnight.</p>}
+      {budget.over && <p className="mt-1.5 text-xs text-fail">Automatic reviews and triages resume at midnight. You can still run one yourself.</p>}
       <AnimatePresence initial={false}>
         {open && (
           <m.div {...unfold} className="overflow-hidden">

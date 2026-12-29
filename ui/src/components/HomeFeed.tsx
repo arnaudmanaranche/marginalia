@@ -17,7 +17,7 @@ import { JobRow } from './JobRow';
 import { ReviewRow } from './ReviewRow';
 
 const page = 'mx-auto max-w-7xl px-4 py-8 sm:px-6';
-// How many rows are listed before "Show more".
+// How many reviews are listed before "Show more".
 const SHOWN = 10;
 const list = 'divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface';
 
@@ -39,18 +39,11 @@ export function HomeFeed({ loaded, items, titles, isUnread, isReviewing, isHeld,
   const ranked = useMemo(() => rankNeedingYou(reviews), [reviews]);
   const running = jobs ? runningNow(jobs) : [];
   const [all, setAll] = useState(false);
+  // Only reviews are capped: what waits on a decision is never behind "Show more".
+  const shown = all ? ranked : ranked.slice(0, SHOWN);
   // The notes read the minute, not the second: they are rebuilt when the minute turns.
   const minute = Math.floor(now / 60_000);
   const notes = useMemo(() => notesOf({ now: minute * 60_000, jobs: jobs ?? [], budget: queue.queue?.budget ?? null, waiting: queue.queue?.tasks.filter((t) => t.status === 'queued').length ?? 0, contexts: contexts.contexts, projects }), [minute, jobs, queue.queue, contexts.contexts, projects]);
-
-  // One list, one limit: decisions and failures first, then the reviews.
-  const rows = [
-    ...(proposals > 0 ? [<FeedRow key="proposals" mark={<Inbox className="size-4 text-run" aria-hidden />} title={`${proposals} comment${proposals > 1 ? 's' : ''} to decide`} hint="Add each to your review or dismiss it" onOpen={() => onOpen(INBOX_ROUTE)} />] : []),
-    ...failures.map((j) => <FeedRow key={j.slug} mark={<StatusMark state="failed" />} title={targetOf(j)} detail={`${WHAT[j.what]} failed: ${j.failure?.title ?? 'no detail'}`} onOpen={() => onOpen(routeOf(j))} />),
-    ...drafts.map((c) => <FeedRow key={`context:${c.project}`} mark={<BookOpen className="size-4 text-run" aria-hidden />} title={`Approve the new context for ${c.project}`} hint="Reviews use the approved context" onOpen={() => onOpen(contextRoute(c.project))} />),
-    // Ranked across kinds, so every row says why it is there.
-    ...ranked.map(({ item, reason }) => <ReviewRow key={item.slug} item={item} reason={reason} unread={isUnread(item)} reviewing={isReviewing(item)} held={isHeld(item)} arrived={isNew(item)} showProject={showProject} />),
-  ];
 
   if (!loaded) {
     return (
@@ -67,9 +60,13 @@ export function HomeFeed({ loaded, items, titles, isUnread, isReviewing, isHeld,
       {count > 0 && (
         <section aria-label="Needs you">
           <ul className={list}>
-            {all ? rows : rows.slice(0, SHOWN)}
+            {proposals > 0 && <FeedRow mark={<Inbox className="size-4 text-run" aria-hidden />} title={`${proposals} comment${proposals > 1 ? 's' : ''} to decide`} hint="Add each to your review or dismiss it" onOpen={() => onOpen(INBOX_ROUTE)} />}
+            {failures.map((j) => <FeedRow key={j.slug} mark={<StatusMark state="failed" />} title={targetOf(j)} detail={`${WHAT[j.what]} failed: ${j.failure?.title ?? 'no detail'}`} onOpen={() => onOpen(routeOf(j))} />)}
+            {drafts.map((c) => <FeedRow key={c.project} mark={<BookOpen className="size-4 text-run" aria-hidden />} title={`Approve the new context for ${c.project}`} hint="Reviews use the approved context" onOpen={() => onOpen(contextRoute(c.project))} />)}
+            {/* Ranked across kinds, so every row says why it is there. */}
+            {shown.map(({ item, reason }) => <ReviewRow key={item.slug} item={item} reason={reason} unread={isUnread(item)} reviewing={isReviewing(item)} held={isHeld(item)} arrived={isNew(item)} showProject={showProject} />)}
           </ul>
-          {!all && rows.length > SHOWN && <button type="button" onClick={() => setAll(true)} className="touch-target mt-2 text-xs font-medium underline-offset-2 hover:underline">Show {rows.length - SHOWN} more</button>}
+          {shown.length < ranked.length && <button type="button" onClick={() => setAll(true)} className="touch-target mt-2 text-xs font-medium underline-offset-2 hover:underline">Show {ranked.length - shown.length} more</button>}
         </section>
       )}
       {running.length > 0 && (

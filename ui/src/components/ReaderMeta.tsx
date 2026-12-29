@@ -27,7 +27,7 @@ export function ReaderMeta({ item, criticalPaths }: { item: ReviewItem; critical
   return (
     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
       {/* A branch reviewed before it has an MR has no number: its branch holds the tip. */}
-      <Tip text={about} className="font-mono tabular-nums">{item.iid != null ? `!${item.iid}` : item.branch ?? 'Reviewed'}</Tip>
+      <Tip text={about} className="min-w-0 font-mono tabular-nums [overflow-wrap:anywhere]">{item.iid != null ? `!${item.iid}` : item.branch ?? 'Reviewed'}</Tip>
       {item.author && <span>@{item.author}</span>}
       {item.jira && <TicketChip ticket={item.jira} />}
       {/* Each opens the project context on that path: what it is, where it lives, what breaks. */}
