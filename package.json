@@ -25,6 +25,7 @@
     "studio:build": "npm --workspace ui run build",
     "studio:dev": "npm --workspace ui run dev",
     "studio:storybook": "npm --workspace ui run storybook",
+    "showcase": "npm --workspace ui run showcase",
     "build": "npm --workspace @worldia/marginalia-contract run build && npm --workspace api run build"
   },
   "engines": {

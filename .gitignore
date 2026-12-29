@@ -10,6 +10,7 @@ status.json
 status.json.tmp
 ui/node_modules/
 ui/dist/
+ui/showcase-dist/
 settings.json
 settings.json.tmp
 posted.json

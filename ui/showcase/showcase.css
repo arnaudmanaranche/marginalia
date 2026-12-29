@@ -1,0 +1,13 @@
+@import '../src/index.css';
+/* The site's root is this folder: the studio's components, next to it, are read for classes too. */
+@source '../src';
+
+/* No bar is pinned over a page here, except the small-screen one. */
+html {
+  scroll-padding-top: 2rem;
+}
+@media (width < 48rem) {
+  html {
+    scroll-padding-top: 5rem;
+  }
+}
