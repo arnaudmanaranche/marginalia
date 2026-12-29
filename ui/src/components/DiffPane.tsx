@@ -6,8 +6,9 @@ import { DIFF_SAMPLE_STATE, type ReadyDiff } from '../lib/diffSample';
 import { DiffFileView } from './DiffFileView';
 import type { Focus } from '../lib/tourFocus';
 import { Button } from './ui/Button';
+import { Tip } from './ds/Tip';
 import type { DiffScope } from '../lib/useMrDiff';
-import { PushTimeline } from './PushTimeline';
+import { PushTimeline, offersChoice } from './PushTimeline';
 import { FileStrip } from './FileStrip';
 
 // The code of the current stop: its files from the MR diff, findings inline. Over it, the MR's
@@ -19,8 +20,8 @@ export function DiffPane({ showAll, shapeId, state, findings, focus, threads: al
   // The file a click on its chip points at; a new nonce each time, so the same file can be asked twice.
   const [jump, setJump] = useState<{ path: string; nonce: number } | null>(null);
   const toggle = scope.version !== null
-    ? <p className="mb-3 text-xs text-fg-muted">The code as this earlier review saw it.</p>
-    : pushes && pushes.pushes.length > 0 ? <PushTimeline pushes={pushes} from={scope.from} onFrom={onFrom} onReport={onReport} /> : null;
+    ? <p className="mb-3 text-xs text-fg-muted">Code from the earlier review</p>
+    : pushes && offersChoice(pushes) ? <PushTimeline pushes={pushes} from={scope.from} onFrom={onFrom} onReport={onReport} /> : null;
   if (state.status === 'idle') return null;
   if (state.status === 'error') {
     return (
@@ -48,13 +49,13 @@ export function DiffPane({ showAll, shapeId, state, findings, focus, threads: al
     return (
       <>
         <FileStrip files={shown} findings={inline} onJump={(path) => setJump({ path, nonce: Date.now() })} />
-        {ready.approximate && <p className="mb-3 text-xs text-fg-muted">This review did not record its version: the code shown is the one pushed just before it was written.</p>}
-        {!shown.length ? <p className="text-sm text-fg-muted">{since ? 'Nothing in this stop changed after that push.' : "None of this stop's files is in the MR diff."}</p> : (
+        {ready.approximate && <p className="mb-3 text-xs text-fg-muted">Code may differ slightly from what was reviewed.</p>}
+        {!shown.length ? <p className="text-sm text-fg-muted">{since ? 'Nothing in this chapter changed after that push.' : "None of this chapter's files is in the MR diff."}</p> : (
           <div className="space-y-3">
             {shown.map((f, i) => <DiffFileView key={f.path} file={f} findings={inline} threads={since ? [] : threads} defaultOpen={i < 3} focus={focus} jump={jump} onSelectFinding={onSelectFinding} />)}
           </div>
         )}
-        {hidden > 0 && shown.length > 0 && <p className="mt-3 text-xs text-fg-muted">{hidden} file{hidden === 1 ? '' : 's'} with nothing flagged hidden (Settings, "Show the full diff").</p>}
+        {hidden > 0 && shown.length > 0 && <p className="mt-3 text-xs text-fg-muted"><Tip text="Turn on “Show the full diff” in Settings to see them.">{hidden} file{hidden === 1 ? '' : 's'} without comments hidden</Tip></p>}
       </>
     );
   };

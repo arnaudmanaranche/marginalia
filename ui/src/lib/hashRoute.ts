@@ -31,6 +31,10 @@ export const INBOX_ROUTE = 'inbox';
 // The sidebar's pages (ADR 0012): every job by day, and the bot's queue.
 export const ACTIVITY_ROUTE = 'activity';
 export const QUEUE_ROUTE = 'queue';
+
+// Activity narrowed to one filter (`#/activity?filter=failed`): a link or a reload keeps it.
+export const activityRoute = (filter: string) => (filter === 'all' ? ACTIVITY_ROUTE : `${ACTIVITY_ROUTE}?filter=${filter}`);
+export const activityFilterOf = (hash: string) => new URLSearchParams(hash.slice(hash.indexOf('?') + 1 || hash.length)).get('filter');
 // Retired: the job list's old name, so an old `#/jobs` link lands on Activity.
 export const JOBS_ROUTE = 'jobs';
 const CONTEXT_ROUTE = 'context:';

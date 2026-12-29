@@ -23,7 +23,6 @@ import { ReaderHeader } from './ReaderHeader';
 import { ReportSections } from './ReportSections';
 import { ReaderNotices } from './ReaderNotices';
 import { ReviewOverview } from './ReviewOverview';
-import { ReviewRisk } from './ReviewRisk';
 import { ReplyBoard } from './ReplyBoard';
 import { RecapNotice } from './RecapNotice';
 import { RecapPanel } from './RecapPanel';
@@ -130,15 +129,15 @@ export function ReviewReader({ item, review: currentReview, reviewError, onRetry
           <Button size="sm" onClick={onRetry}>Try again</Button>
         </div>
       ) : <TourSkeleton />)}
-      {markdown !== null && shape?.overview && <ReviewOverview overview={shape.overview} />}
-      {markdown !== null && <ReviewRisk risk={shape?.risk ?? null} />}
+      {/* A tour opens on it; a review without one says it here. */}
+      {markdown !== null && !hasTour && shape?.overview && <section aria-label="What changes" className="mb-4 shrink-0 rounded-xl border border-line bg-surface px-4 pb-4 pt-1"><ReviewOverview overview={shape.overview} /></section>}
       {markdown !== null && !viewingOld && (recap
         // Keyed by review: each one starts open, whatever the last one was left at.
         ? <RecapPanel key={recap.slug} recap={recap} />
         // Room is kept only where a recap is likely: an earlier report exists, or I submitted on it.
         : <RecapNotice loading={recapLoading && Boolean(hasEarlier || item?.myState?.reviewed)} error={recapError} retry={retryRecap} />)}
       {markdown !== null && hasTour && (
-          <ReviewTour showFullDiff={showFullDiff} target={finding} stops={stops} findings={shape!.findings} diff={item?.tracked && item.iid ? { slug: item.slug, version: versionId, key: item.reviewedAt } : null} post={item?.tracked && item.iid && !viewingOld ? { slug: item.slug, iid: item.iid, allowPosting: mayPost, locked, posted, reload } : null} onReport={setVersionId} />
+          <ReviewTour key={`${item?.slug}:${versionId ?? item?.reviewedAt}`} overview={shape!.overview ?? null} showFullDiff={showFullDiff} target={finding} stops={stops} findings={shape!.findings} diff={item?.tracked && item.iid ? { slug: item.slug, version: versionId, key: item.reviewedAt } : null} post={item?.tracked && item.iid && !viewingOld ? { slug: item.slug, iid: item.iid, allowPosting: mayPost, locked, posted, reload } : null} onReport={setVersionId} />
       )}
       {markdown !== null && answering && item?.iid && (
         <ReplyBoard slug={item.slug} iid={item.iid} threads={allThreads} open={openThreads} replies={shape?.replies ?? []} posted={posted} fixes={fixes} locked={locked} reload={reload} refreshKey={item.reviewedAt} showFullDiff={showFullDiff} onReport={setVersionId} />

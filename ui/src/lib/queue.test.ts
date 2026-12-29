@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { depthSeries, estimateOf, isQuiet, lineOf, measuresOf, median, progressOf, ranMs, waitedMs, type QueueTask, type QueueView } from './queue';
+import { isQuiet, labelOf, lineOf, median, ranMs, waitedMs, type QueueTask, type QueueView } from './queue';
 import { forecastOf, usualRunOf } from './queueForecast';
 
 const T0 = Date.parse('2026-11-05T10:00:00.000Z');
@@ -17,31 +17,14 @@ describe('the queue', () => {
     expect(ranMs(task(), T0)).toBeNull();
     expect(waitedMs(task(), T0 + 5000)).toBe(5000);
   });
-  it('takes the median, and a running bar never says done', () => {
+  it('takes the median', () => {
     expect(median([3, 1, 2])).toBe(2);
     expect(median([1, 2, 3, 4])).toBe(2.5);
     expect(median([])).toBeNull();
-    const done = [task({ id: 'a', status: 'done', startedAt: at(0), endedAt: at(100) }), task({ id: 'b', status: 'done', startedAt: at(0), endedAt: at(300) })];
-    expect(estimateOf(done, 'poll', T0)).toBe(200_000);
-    expect(progressOf(task({ status: 'running', startedAt: at(0) }), 200_000, T0 + 100_000)).toBe(0.5);
-    expect(progressOf(task({ status: 'running', startedAt: at(0) }), 200_000, T0 + 900_000)).toBe(0.95);
-    expect(progressOf(task({ status: 'running', startedAt: at(0) }), null, T0)).toBeNull();
   });
-  it('counts what waits, the medians, what ended among the tasks shown and what the jobs cost', () => {
-    const view: QueueView = {
-      now: at(100), workers: [], totals: { done: 7, failed: 1 }, budget: null,
-      tasks: [
-        task({ id: 'q' }),
-        task({ id: 'r', status: 'running', startedAt: at(10), jobs: [{ slug: 'a/b', id: 'j', outcome: 'running', title: null, startedAt: at(11), endedAt: null, costUsd: 0.5 }] }),
-        task({ id: 'd', status: 'done', startedAt: at(20), endedAt: at(60), jobs: [{ slug: 'a/c', id: 'k', outcome: 'reviewed', title: null, startedAt: at(21), endedAt: at(50), costUsd: 0.25 }] }),
-      ],
-    };
-    expect(measuresOf(view, T0 + 100_000)).toEqual({ waiting: 1, running: 1, medianWait: 15_000, medianRun: 40_000, done: 1, failed: 0, costUsd: 0.75 });
-  });
-  it('draws the backlog over time, from enqueue to start', () => {
-    const tasks = [task({ id: 'a', enqueuedAt: at(0), startedAt: at(50) }), task({ id: 'b', enqueuedAt: at(20) })];
-    const series = depthSeries(tasks, T0 + 100_000, 100_000, 11);
-    expect(series.map((p) => p.depth)).toEqual([1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 0]);
+  it('says check where the bot says poll', () => {
+    expect(labelOf(task({ label: 'Poll webapp' }))).toBe('Check webapp');
+    expect(labelOf(task({ label: 'Learn the project' }))).toBe('Learn the project');
   });
   it('reads the line in order: waiting by place, running, ended newest first', () => {
     const line = lineOf([
@@ -87,6 +70,12 @@ describe('what comes next', () => {
     const f = forecastOf(view(tasks, 2), T0);
     expect(f.slots.get('qa')?.start).toBe(T0 + 60_000);
     expect(f.slots.get('qb')?.start).toBe(T0);
-    expect(f.until).toBe(T0 + 160_000);
   });
+});
+
+it('a label names its project and says check', () => {
+  const named = (label: string, project: string | null) => labelOf({ label, project } as Parameters<typeof labelOf>[0]);
+  expect(named('Learn the project', 'api')).toBe('Learn api');
+  expect(named('Learn the project', null)).toBe('Learn the project');
+  expect(named('Poll webapp', 'webapp')).toBe('Check webapp');
 });

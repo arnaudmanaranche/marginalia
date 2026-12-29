@@ -13,32 +13,30 @@ export function CleanupSettings() {
   const { data: orphans, error, retry } = useOrphans();
   const archive = useArchiveOrphans();
   const run = (list: OrphanRun[]) => archive.mutate(list.map((o) => o.slug), {
-    onSuccess: ({ archived }) => toast.success(archived.length === 1 ? 'Archived 1 orphan run' : `Archived ${archived.length} orphan runs`, { description: 'Moved to archive/ in the data folder. Nothing was deleted.' }),
+    onSuccess: ({ archived }) => toast.success(archived.length === 1 ? 'Archived 1 job' : `Archived ${archived.length} jobs`, { description: 'Moved to the archive folder. Nothing was deleted.' }),
     onError: (e) => toast.error('Could not archive', { description: e.message }),
   });
   const busy = archive.isPending;
+  // The last group of the page: nothing is shown until there is something to archive.
+  if (!orphans ? !error : orphans.length === 0) return null;
   return (
-    <SettingGroup title="Cleanup" description="Failed runs nothing will act on again: the review has no report and the bot no longer tracks it. Archiving takes them off Home and the jobs, and keeps their files.">
-      {error && !orphans ? (
-        <div role="alert" className="flex items-center gap-3 px-4 py-3 text-sm text-fg-muted">The cleanup could not be read ({error}).<Button size="sm" onClick={retry}>Try again</Button></div>
-      ) : !orphans ? (
-        <div aria-busy="true" aria-label="Loading the cleanup" className="h-12 animate-pulse motion-reduce:animate-none" />
-      ) : orphans.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-fg-muted">Nothing to clean up.</p>
+    <SettingGroup title="Old failed jobs" tip="Failed jobs that will not run again. Archiving removes them from Home and Activity and deletes nothing.">
+      {!orphans ? (
+        <div role="alert" className="flex items-center gap-3 py-3 text-sm text-fg-muted">The failed jobs could not be loaded ({error}).<Button size="sm" onClick={retry}>Try again</Button></div>
       ) : (
         <>
           {orphans.map((o) => (
-            <div key={o.slug} className="flex items-center gap-3 px-4 py-3 text-sm">
+            <div key={o.slug} className="flex items-center gap-3 py-3 text-sm">
               <div className="min-w-0 flex-1">
-                <div className="truncate font-medium" title={o.slug}>{o.slug.slice(o.slug.indexOf('/') + 1)}</div>
-                <div className="truncate text-xs text-fg-muted" title={o.error ?? undefined}>Failed {timeAgo(o.lastRunAt)}{o.error ? ` · ${o.error}` : ''}</div>
+                <div className="truncate font-medium" title={`Failed ${timeAgo(o.lastRunAt)}`}>{o.slug.slice(o.slug.indexOf('/') + 1)}</div>
+                {o.error && <div className="truncate text-xs text-fg-muted" title={o.error}>{o.error}</div>}
               </div>
               <Button size="sm" variant="ghost" disabled={busy} onClick={() => run([o])}><Archive className="size-3.5" aria-hidden />Archive</Button>
             </div>
           ))}
           {orphans.length > 1 && (
-            <div className="flex justify-end px-4 py-3">
-              <Button size="sm" disabled={busy} onClick={() => run(orphans)}>{busy ? 'Archiving…' : `Archive all ${orphans.length}`}</Button>
+            <div className="flex justify-end py-3">
+              <Button size="sm" disabled={busy} onClick={() => run(orphans)}>{busy ? 'Archiving…' : 'Archive all'}</Button>
             </div>
           )}
         </>

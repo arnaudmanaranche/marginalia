@@ -8,7 +8,7 @@ export const recapHeading = (baseline: Recap['baseline']) => `Since ${baseline.k
 
 // What happened to the MR itself. Null `mr` is said, not guessed around: the code cannot be compared.
 export function mrSentence(mr: Recap['mr']): string {
-  if (!mr) return 'What changed in the code cannot be told: the version you reviewed is no longer on GitLab.';
+  if (!mr) return 'Code changes cannot be told: the version you reviewed is gone from GitLab.';
   if (!mr.commits && !mr.files) return 'Nothing was pushed since.';
   const changed = `${plural(mr.commits, 'commit')}, ${plural(mr.files, 'file')} changed`;
   return mr.commentedFilesTouched ? `${changed}, ${mr.commentedFilesTouched} with your comments` : changed;

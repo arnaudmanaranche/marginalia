@@ -23,7 +23,7 @@ export function InboxList({ proposals, selected, onSelect }: { proposals: Propos
               {/* The MR opens its review here; its number opens it on GitLab. */}
               <a href={hrefOf(first.slug)} title={`Open the review of ${first.mrTitle}`} className="min-w-0 truncate font-medium hover:underline">{first.mrTitle}</a>
               <span className="shrink-0 tabular-nums text-fg-muted">
-                {first.webUrl ? <a href={first.webUrl} target="_blank" rel="noreferrer" title="Open the MR on GitLab" className="hover:text-fg hover:underline">!{first.iid}</a> : `!${first.iid}`} · {group.length}
+                {first.webUrl ? <a href={first.webUrl} target="_blank" rel="noreferrer" title="Open the MR on GitLab" className="hover:text-fg hover:underline">!{first.iid}</a> : `!${first.iid}`}
               </span>
             </h2>
             <ul className="space-y-px">
@@ -33,12 +33,11 @@ export function InboxList({ proposals, selected, onSelect }: { proposals: Propos
                   <li key={p.findingId}>
                     <button
                       type="button" aria-current={on ? 'true' : undefined} onClick={() => onSelect(keyOf(p))}
-                      className={cn('touch-target flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors duration-150', on ? 'bg-run/10 ring-1 ring-inset ring-run/40' : 'hover:bg-sunken/60')}
+                      className={cn('touch-target flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors duration-150', on ? 'bg-sunken ring-1 ring-inset ring-fg-subtle' : 'hover:bg-sunken/60')}
                     >
                       <SeverityDot level={p.severity} className="mt-1.5" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate"><span className="sr-only">{p.severity}: </span>{p.title}</span>
-                        {p.path && <code className="block truncate font-mono text-[11px] leading-4 text-fg-muted">{p.path.split('/').pop()}{p.line ? `:${p.line}` : ''}</code>}
                       </span>
                     </button>
                   </li>

@@ -16,7 +16,7 @@ export function ProjectFilter({ options, value, onChange }: { options: FilterOpt
             onClick={() => onChange(o.value)}
             className={cn(
               'touch-target rounded-full px-3 py-1 text-xs',
-              on ? 'bg-zinc-900 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900' : 'bg-zinc-500/10 text-fg-muted hover:bg-zinc-500/20',
+              on ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'bg-zinc-500/10 text-fg-muted hover:bg-zinc-500/20',
             )}
           >
             {o.label}

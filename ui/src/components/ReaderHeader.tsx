@@ -1,26 +1,15 @@
-import { useContext } from 'react';
 import { ExternalLink, Send } from 'lucide-react';
 import type { Risk, ReviewItem } from '../lib/api';
-import { timeAgo } from '../lib/utils';
-import { RiskBadge } from './RiskBadge';
+import { RiskWhy } from './RiskWhy';
 import { VerdictBadge } from './VerdictBadge';
 import { Button } from './ui/Button';
-import { Chip } from './ds/Chip';
 import { Spinner } from './ds/Spinner';
 import { RerunButton } from './RerunButton';
-import { LinkContext, Linked } from '../lib/links';
-import { ticketUrl } from '../lib/tickets';
-import { criticalPathRoute, hrefOf } from '../lib/hashRoute';
+import { Linked } from '../lib/links';
+import { ReaderMeta } from './ReaderMeta';
 
 // Title, verdict and the actions on a review. On my own MR there is no verdict to give: the
 // action is sending my replies to the reviewers.
-// The MR's ticket, opening its page on the tracker when one is set.
-function TicketChip({ ticket }: { ticket: { key: string; priority: string | null } }) {
-  const url = ticketUrl(useContext(LinkContext).tickets ?? null, ticket.key);
-  const chip = <Chip mono title={`${ticket.priority ? `Ticket, priority ${ticket.priority}` : 'Ticket'}${url ? ', open it' : ''}`} className={url ? 'hover:ring-fg-subtle' : undefined}>{ticket.key}</Chip>;
-  return url ? <a href={url} target="_blank" rel="noreferrer">{chip}</a> : chip;
-}
-
 export function ReaderHeader({ item, risk, criticalPaths = [], showSubmit, draftCount, sending, submitting, reviewing, onSubmit, locked, onRerun }: {
   item: ReviewItem | undefined;
   risk: Risk | null;
@@ -39,35 +28,18 @@ export function ReaderHeader({ item, risk, criticalPaths = [], showSubmit, draft
   onRerun: () => void;
 }) {
   return (
-    <div className="mb-4 flex shrink-0 flex-wrap items-start justify-between gap-3 lg:flex-nowrap">
+    <div className="relative mb-3 flex shrink-0 flex-wrap items-start justify-between gap-3 lg:flex-nowrap">
       <div className="min-w-0 flex-1">
         {/* Never squeezed away: the title wraps (two lines at most) and the badges go under it. */}
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
           <h1 title={item?.title} data-vt-title={item?.slug} className="line-clamp-2 min-w-0 break-words text-2xl font-semibold tracking-tight [text-wrap:balance] lg:line-clamp-1">{item?.title ? <Linked text={item.title} /> : 'Review'}</h1>
           <span className="flex shrink-0 items-center gap-2">
             {item?.kind !== 'comments' && <VerdictBadge verdict={item?.verdict ?? null} />}
-            <RiskBadge level={risk?.level ?? null} why={risk?.rationale} />
+            <RiskWhy key={item?.slug} risk={risk} />
           </span>
         </div>
-        {item && (
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
-            {item.iid != null && <span className="font-mono tabular-nums">!{item.iid}</span>}
-            {item.author && <span>@{item.author}</span>}
-            {item.branch && <Chip mono title="Source branch">{item.branch}</Chip>}
-            {item.jira && <TicketChip ticket={item.jira} />}
-            <span title={new Date(item.reviewedAt).toLocaleString()}>reviewed {timeAgo(item.reviewedAt)}</span>
-          </p>
-        )}
-        {criticalPaths.length > 0 && (
-          <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-fg-muted">
-            <span>Touches</span>
-            {/* Each opens the project context on that path: what it is, where it lives, what breaks. */}
-            {criticalPaths.map((p) => item ? (
-              <a key={p} href={hrefOf(criticalPathRoute(item.project, p))} title="See this critical path in the project context" className="rounded-md hover:[&>span]:ring-fg-subtle"><Chip>{p}</Chip></a>
-            ) : <Chip key={p}>{p}</Chip>)}
-          </p>
-        )}
-        {item?.kind === 'own' && <p className="mt-1 text-sm text-fg-muted">Your own work, reviewed for you. Nothing here is posted.</p>}
+        {item && <ReaderMeta key={item.slug} item={item} criticalPaths={criticalPaths} />}
+        {item?.kind === 'own' && <p className="mt-1 text-sm text-fg-muted">Your own work. Nothing is posted.</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {showSubmit && (

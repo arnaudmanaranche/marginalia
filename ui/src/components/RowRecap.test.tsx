@@ -20,7 +20,7 @@ const answer = (status: number, body: unknown) => vi.fn(async (_url: string) => 
 describe('the recap line of a row', () => {
   it('says how my comments fared and what is new, in the words of the panel', () => {
     render(<RecapLine recap={recapFixture()} />);
-    expect(screen.getByText('1 addressed · 1 contested · 1 untouched · 2 new')).toBeTruthy();
+    expect(screen.getByText('1 addressed, 1 contested, 1 untouched, 2 new')).toBeTruthy();
   });
 
   it('says what it is since in its tooltip, and nothing at all when there is nothing to say', () => {

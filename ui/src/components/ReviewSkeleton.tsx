@@ -1,6 +1,5 @@
 import { Skeleton } from 'skullet/react';
 import { ChapterRail } from './ChapterRail';
-import { ClampedNote } from './ClampedNote';
 import { DiffSample } from './DiffSample';
 import { ReaderHeader } from './ReaderHeader';
 import { ReviewOverview } from './ReviewOverview';
@@ -15,12 +14,10 @@ const noop = () => {};
 function TourSample() {
   return (
     <>
-      <ReviewOverview overview={OVERVIEW_SAMPLE} />
       <div className="grid gap-4 lg:flex lg:min-h-0 lg:flex-1">
         <section className="rounded-xl border border-line bg-surface px-4 lg:w-[26rem] lg:shrink-0">
-          <ChapterRail stops={STOPS_SAMPLE} findings={[]} index={0} direction={1} onGo={noop}>
-            <ClampedNote className="mt-2 text-fg-muted">{STOPS_SAMPLE[0].summary ?? ''}</ClampedNote>
-            <p className="mt-2 text-xs text-fg-muted">3 files · no findings, skim</p>
+          <ChapterRail intro stops={[{ ...STOPS_SAMPLE[0], id: 'overview', title: 'What changes' }, ...STOPS_SAMPLE]} findings={[]} index={0} direction={1} onGo={noop}>
+            <ReviewOverview overview={OVERVIEW_SAMPLE} />
           </ChapterRail>
         </section>
         <div className="min-w-0 lg:flex-1"><DiffSample /></div>
@@ -55,9 +52,8 @@ export function ReviewSkeleton() {
 export function ReviewMissing() {
   return (
     <div className="mx-auto max-w-md px-6 py-24 text-center">
-      <h1 className="text-xl font-semibold tracking-tight">This review is not here</h1>
-      <p className="mt-2 text-fg-muted">It may have been removed, or the link is wrong.</p>
-      <a href={hrefOf(null)} className="mt-4 inline-block text-blue-600 hover:underline dark:text-blue-400">Back to the review queue</a>
+      <h1 className="text-xl font-semibold tracking-tight">Review not found</h1>
+      <a href={hrefOf(null)} className="mt-4 inline-block text-blue-600 hover:underline dark:text-blue-400">Back to Home</a>
     </div>
   );
 }

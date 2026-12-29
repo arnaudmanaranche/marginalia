@@ -7,14 +7,14 @@ import { QueuePanel } from './QueuePanel';
 
 const page = 'mx-auto max-w-7xl px-4 py-8 sm:px-6';
 
-function Title({ title, lead }: { title: string; lead: string }) {
-  return (
-    <header className="mb-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-1 text-fg-muted">{lead}</p>
-    </header>
-  );
-}
+const Title = ({ title }: { title: string }) => <h1 className="mb-6 text-2xl font-semibold tracking-tight">{title}</h1>;
+
+// What the list will look like while it loads.
+const Loading = () => (
+  <div aria-busy="true" className="animate-pulse divide-y divide-line rounded-xl border border-line bg-surface motion-reduce:animate-none">
+    {[0, 1, 2, 3].map((i) => <div key={i} className="px-4 py-3.5"><div className="h-4 w-1/2 rounded bg-sunken" /><div className="mt-2 h-3 w-24 rounded bg-sunken" /></div>)}
+  </div>
+);
 
 // Every job by day, each opening into its waterfall (ADR 0012: off Home, on its own page).
 export function ActivityView({ items, onOpen }: { items: ReviewItem[]; onOpen: (route: string | null) => void }) {
@@ -23,10 +23,10 @@ export function ActivityView({ items, onOpen }: { items: ReviewItem[]; onOpen: (
   const several = new Set(items.map((i) => i.project)).size > 1;
   return (
     <div className={page}>
-      <Title title="Activity" lead="Every job the bot ran: reviews, triages and learning a project, by day." />
-      {jobs ? (jobs.length === 0 ? <p className="text-sm text-fg-muted">Nothing has run yet. A review, a triage or learning a project shows here as it runs.</p> : <JobList jobs={withTitles(jobs, titles)} showProject={several} onOpen={onOpen} />)
-        : error ? <p className="text-sm text-fg-muted">The jobs could not be read: {error}. <button type="button" className="underline" onClick={retry}>Try again</button></p>
-        : <div aria-busy="true" className="h-64 animate-pulse rounded-xl border border-line motion-reduce:animate-none" />}
+      <Title title="Activity" />
+      {jobs ? (jobs.length === 0 ? <p className="text-sm text-fg-muted">No jobs yet. Reviews and project learning appear here.</p> : <JobList jobs={withTitles(jobs, titles)} showProject={several} onOpen={onOpen} />)
+        : error ? <p className="text-sm text-fg-muted">Could not load jobs ({error}). <button type="button" className="underline" onClick={retry}>Try again</button></p>
+        : <Loading />}
     </div>
   );
 }
@@ -36,10 +36,10 @@ export function QueueScreen({ nextPollAt, onOpen }: { nextPollAt: string | null;
   const queue = useQueue();
   return (
     <div className={page}>
-      <Title title="Queue" lead="What the bot runs, what comes next and when, and what just ended." />
+      <Title title="Queue" />
       {queue.queue ? <QueuePanel queue={queue.queue} nextPollAt={nextPollAt} onOpen={onOpen} />
-        : queue.error ? <p className="text-sm text-fg-muted">The queue could not be read: {queue.error}. <button type="button" className="underline" onClick={queue.retry}>Try again</button></p>
-        : <div aria-busy="true" className="h-56 animate-pulse rounded-xl border border-line motion-reduce:animate-none" />}
+        : queue.error ? <p className="text-sm text-fg-muted">Could not load the queue ({queue.error}). <button type="button" className="underline" onClick={queue.retry}>Try again</button></p>
+        : <Loading />}
     </div>
   );
 }

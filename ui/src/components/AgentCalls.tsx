@@ -35,11 +35,9 @@ export function AgentCalls({ calls, startedAt, running }: { calls: ToolCallRecor
             </button>
             {open && (
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 bg-sunken/30 px-3 py-2 text-xs">
-                <dt className="text-fg-muted">Tool</dt><dd className="font-mono">{c.tool}</dd>
                 <dt className="text-fg-muted">What</dt><dd className="break-words">{c.what}</dd>
                 <dt className="text-fg-muted">Started</dt><dd className="tabular-nums">+{duration(Date.parse(c.startedAt) - t0)}</dd>
                 <dt className="text-fg-muted">Took</dt><dd className="tabular-nums">{c.ms !== null ? duration(c.ms) : state === 'running' ? 'still running' : 'no result: the run ended first'}</dd>
-                <dt className="text-fg-muted">By</dt><dd>{c.sub ? 'a sub-agent' : 'the agent'}</dd>
                 {c.error && <><dt className="text-fail">Error</dt><dd className="break-words font-mono text-[11px] text-fail">{c.error}</dd></>}
               </dl>
             )}

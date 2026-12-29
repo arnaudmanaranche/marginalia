@@ -32,22 +32,21 @@ export type Tone = 'info' | 'danger' | 'warning' | 'neutral';
 export function runHeadline(run: RunSummary | null, { awaiting, now, failure = null }: { awaiting: 'queued' | 'failed' | null; now: number; failure?: Failure | null }): { tone: Tone; title: string; detail: string } | null {
   if (!run && awaiting === 'failed') {
     return failure
-      ? { tone: failure.transient ? 'warning' : 'danger', title: failure.title, detail: failure.transient ? 'Retrying soon, on its own.' : 'It is tried again on the next poll. That run is older than run recording, so its steps were not kept.' }
-      : { tone: 'danger', title: 'The first review failed', detail: 'It is tried again on the next poll. That run is older than run recording, so its steps were not kept.' };
+      ? { tone: failure.transient ? 'warning' : 'danger', title: failure.title, detail: failure.transient ? 'Retrying soon, on its own.' : 'Tried again at the next check.' }
+      : { tone: 'danger', title: 'The first review failed', detail: 'Tried again at the next check.' };
   }
-  if (!run) return awaiting ? { tone: 'neutral', title: 'Waiting for its first review', detail: 'The bot takes it in this poll. This page follows the run as soon as it starts.' } : null;
+  if (!run) return awaiting ? { tone: 'neutral', title: 'Waiting for its first review', detail: 'The bot takes it in this check.' } : null;
   const doing = run.kind === 'triage' ? 'Answering the reviewers' : 'Reviewing';
   const at = stageAt(run);
   const position = at ? `Step ${run.stages.indexOf(at) + 1} of ${run.stages.length}: ${at.label}` : '';
-  if (run.outcome === 'running') return { tone: 'info', title: `${doing} now`, detail: `${position} · ${runTime(run, now)}` };
+  if (run.outcome === 'running') return { tone: 'info', title: `${doing} now`, detail: position };
   if (run.outcome === 'failed') {
     const when = at ? `During "${at.label}", after ${runTime(run, now)}.` : `After ${runTime(run, now)}.`;
     if (run.failure?.transient) return { tone: 'warning', title: `${run.failure.title}: retrying soon`, detail: when };
     return { tone: 'danger', title: run.failure && run.failure.kind !== 'unknown' ? run.failure.title : 'The last run failed', detail: when };
   }
-  if (run.outcome === 'skipped') return { tone: 'warning', title: 'The last run was skipped', detail: run.error ?? 'It is tried again on the next poll.' };
-  const cost = run.cost ? ` · $${run.cost.usd.toFixed(2)}` : '';
-  return { tone: 'neutral', title: 'Last run finished', detail: `Took ${runTime(run, now)}${cost}.` };
+  if (run.outcome === 'skipped') return { tone: 'warning', title: 'The last run was skipped', detail: run.error ?? 'Tried again at the next check.' };
+  return { tone: 'neutral', title: 'Last run finished', detail: `Took ${runTime(run, now)}.` };
 }
 
 // The run to keep on screen once it ended: the newest one, when it failed after the report on screen

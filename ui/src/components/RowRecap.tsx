@@ -3,7 +3,7 @@ import { recapRefreshKey, useRecap, type Recap } from '../lib/recapApi';
 import { recapHeading } from '../lib/recapText';
 import { recapLine } from '../lib/recapWords';
 
-// The recap in one line, on the row of an MR that came back: "1 addressed · 1 contested · 2 new", the
+// The recap in one line, on the row of an MR that came back: "1 addressed, 1 contested, 2 new", the
 // same words as the panel and the badges. Silent when there is nothing to say.
 export function RecapLine({ recap }: { recap: Recap }) {
   const line = recapLine(recap.counts);

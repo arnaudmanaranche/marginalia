@@ -4,7 +4,6 @@ import { RefreshCw, Stethoscope } from 'lucide-react';
 import { startDoctor, type Doctor, type DoctorFix, type DoctorWhere, type Failure } from '../lib/api';
 import { duration } from '../lib/runs';
 import { useNow } from '../lib/useNow';
-import { timeAgo } from '../lib/utils';
 import { Badge } from './ui/Badge';
 import type { BadgeTone } from './ui/badgeStyles';
 import { Button } from './ui/Button';
@@ -32,43 +31,42 @@ export function DoctorCard({ slug, runId, doctor, failure, fix, fixSource }: { s
     try {
       await startDoctor(slug, runId);
     } catch (e) {
-      toast.error('Could not ask the doctor', { description: (e as Error).message });
+      toast.error('Could not look for the cause', { description: (e as Error).message });
     } finally {
       setAsking(false);
     }
   };
   const askButton = (label: string) => (
     <Button size="sm" disabled={asking} onClick={ask}>
-      {asking ? <Spinner className="size-3.5" /> : label === 'Ask the doctor' ? <Stethoscope className="size-3.5" /> : <RefreshCw className="size-3.5" />}{label}
+      {asking ? <Spinner className="size-3.5" /> : label === 'Find the cause' ? <Stethoscope className="size-3.5" /> : <RefreshCw className="size-3.5" />}{label}
     </Button>
   );
 
   return (
-    <section aria-label="Doctor" className="rounded-xl border border-line bg-surface p-4 text-sm">
-      <h3 className="mb-2 flex items-center gap-1.5 text-sm font-medium"><Stethoscope className="size-4 text-fg-subtle" aria-hidden />Why it failed</h3>
+    <section aria-label="Failure cause" className="text-sm">
+      <h3 className="mb-2 flex items-center gap-1.5 text-sm font-medium">Why it failed</h3>
       {!doctor && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-fg-muted">{failure?.transient ? 'This kind of failure passes by itself. Ask anyway if it keeps coming back.' : 'Not looked at yet. The doctor reads this run and the bot to find the cause (a few minutes, read only).'}</p>
-          {askButton('Ask the doctor')}
+          <p className="text-fg-muted">{failure?.transient ? 'This usually passes by itself.' : 'Takes a few minutes. Changes nothing.'}</p>
+          {askButton('Find the cause')}
         </div>
       )}
       {doctor?.state === 'running' && (
         <p role="status" className="flex items-center gap-2 text-fg-muted">
-          <Spinner className="size-4" />Reading the run and the bot's code…{doctor.startedAt && <span className="tabular-nums text-fg-muted">{duration(now - new Date(doctor.startedAt).getTime())}</span>}
+          <Spinner className="size-4" />Looking for the cause…{doctor.startedAt && <span className="tabular-nums text-fg-muted">{duration(now - new Date(doctor.startedAt).getTime())}</span>}
         </p>
       )}
       {doctor?.state === 'failed' && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-fail">The doctor could not finish: {doctor.error}</p>
+          <p className="text-fail">Could not find the cause: {doctor.error}</p>
           {askButton('Try again')}
         </div>
       )}
       {doctor?.state === 'done' && (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2" title={doctor.confidence ? `${doctor.confidence} confidence` : undefined}>
             {doctor.where && <Badge tone={WHERE[doctor.where].tone}>{WHERE[doctor.where].label}</Badge>}
-            {doctor.confidence && <Badge tone="neutral">{doctor.confidence} confidence</Badge>}
-            <Badge tone={doctor.retryWillWork ? 'success' : 'danger'}>{doctor.retryWillWork ? 'A re-run should work' : 'A re-run fails the same way'}</Badge>
+            <span className="text-xs text-fg-muted">{doctor.retryWillWork ? 'Running it again should work' : 'Running it again will fail'}</span>
           </div>
           <p className="font-medium">{doctor.summary}</p>
           <NoteMarkdown className="text-fg-muted">{doctor.cause ?? ''}</NoteMarkdown>
@@ -81,16 +79,16 @@ export function DoctorCard({ slug, runId, doctor, failure, fix, fixSource }: { s
             </div>
           )}
           {doctor.fix?.what && (
-            <div className="rounded-lg bg-sunken p-3">
-              <p className="text-xs font-medium text-fg-muted">{doctor.fix.inBot ? 'The change that keeps it from happening again' : 'What to do'}</p>
+            <div>
+              <p className="text-xs font-medium text-fg-muted">{doctor.fix.inBot ? 'How to prevent it' : 'What to do'}</p>
               <NoteMarkdown>{doctor.fix.what}</NoteMarkdown>
               {doctor.fix.files.length > 0 && <p className="mt-1 font-mono text-xs text-fg-muted">{doctor.fix.files.join(', ')}</p>}
-              {doctor.fix.inBot && <div className="mt-2 border-t border-line pt-2"><DoctorFixPanel slug={slug} runId={runId} fix={fix} source={fixSource} /></div>}
+              {doctor.fix.inBot && <div className="mt-2"><DoctorFixPanel slug={slug} runId={runId} fix={fix} source={fixSource} /></div>}
             </div>
           )}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
-            <span>{doctor.sameAs ? 'Same failure as an earlier run: this diagnosis is from then.' : doctor.endedAt ? `Diagnosed ${timeAgo(doctor.endedAt)}.` : ''}</span>
-            {askButton('Ask again')}
+            <span>{doctor.sameAs ? 'Same failure as an earlier run' : ''}</span>
+            {askButton('Look again')}
           </div>
         </div>
       )}

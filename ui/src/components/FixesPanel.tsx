@@ -31,30 +31,27 @@ export function FixesPanel({ slug, iid, locked, state }: { slug: string; iid: st
 
   return (
     <div className="space-y-3 text-sm">
-      {fixes.state === 'none' && <p className="text-fg-muted">The last triage committed no fix.</p>}
-      {fixes.state === 'pushed' && <p className="text-fg-muted">Already on <code>{fixes.branch}</code> (<code>{short(fixes.remoteSha)}</code>): nothing left to push.</p>}
+      {fixes.state === 'none' && <p className="text-fg-muted">No fix to push.</p>}
+      {fixes.state === 'pushed' && <p className="text-fg-muted">Already on <code>{fixes.branch}</code>.</p>}
       {fixes.state === 'outdated' && (
-        <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-amber-800 dark:text-amber-200">
-          <p className="font-medium">The MR is not up to date with these fixes</p>
-          <p className="mt-1">
-            {fixes.remoteSha
-              ? <><code>{fixes.branch}</code> moved to <code>{short(fixes.remoteSha)}</code> since the triage, so <code>{fixes.ref}</code> no longer sits on top of it.</>
-              : <><code>{fixes.branch}</code> is gone from origin.</>}{' '}
-            Re-run the triage on the current head, or rebase <code>{fixes.ref}</code> yourself.
+        <div role="status" className="rounded-lg bg-amber-500/10 px-3 py-2 text-amber-800 dark:text-amber-200">
+          <p>
+            {fixes.remoteSha ? <><code>{fixes.branch}</code> moved since these fixes were made.</> : <><code>{fixes.branch}</code> is gone from origin.</>}{' '}
+            Run the job again, or rebase <code>{fixes.ref}</code>.
           </p>
         </div>
       )}
       {fixes.state === 'ready' && (
         <>
           <p className="text-fg-muted">
-            {fixes.commits.length} commit{fixes.commits.length > 1 ? 's' : ''} on top of <code>{fixes.branch}</code> (<code>{short(fixes.remoteSha)}</code>), not pushed yet:
+            Not pushed to <code>{fixes.branch}</code> yet:
           </p>
           <ul className="space-y-1">
             {fixes.commits.map((c) => (
               <li key={c.sha} className="flex items-baseline gap-2">
                 <GitCommitHorizontal className="size-3.5 shrink-0 self-center text-fg-muted" aria-hidden />
                 <code className="shrink-0 text-xs text-fg-muted">{short(c.sha)}</code>
-                <span className="min-w-0 break-words">{c.subject}{c.merge && <span className="text-fg-muted"> (the merge that settles the conflicts)</span>}</span>
+                <span className="min-w-0 break-words">{c.subject}{c.merge && <span className="text-fg-muted"> (resolves conflicts)</span>}</span>
               </li>
             ))}
           </ul>
@@ -108,7 +105,7 @@ function ConfirmPush({ iid, fixes, fallbackRef, onCancel, onConfirm }: { iid: st
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="confirm-push-title" className="w-full max-w-lg rounded-xl border border-line bg-surface p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <h2 id="confirm-push-title" className="text-base font-semibold">Push {fixes.commits.length} commit{fixes.commits.length > 1 ? 's' : ''} to !{iid}?</h2>
         <p className="mt-1 text-sm text-fg-muted">
-          <code>{fixes.branch}</code> moves from <code>{short(fixes.remoteSha)}</code> to <code>{short(fixes.fixesSha)}</code>. Fast-forward only: if the branch moved meanwhile, nothing is pushed.
+          <code>{fixes.branch}</code> moves from <code>{short(fixes.remoteSha)}</code> to <code>{short(fixes.fixesSha)}</code>. Nothing is pushed if the branch moved.
         </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button data-autofocus disabled={busy} onClick={onCancel}>Cancel</Button>
@@ -120,7 +117,7 @@ function ConfirmPush({ iid, fixes, fallbackRef, onCancel, onConfirm }: { iid: st
               await onConfirm();
             }}
           >
-            {busy ? <Spinner className="size-4" /> : <Upload className="size-4" />}Push
+            {busy ? <Spinner className="size-4" /> : <Upload className="size-4" />}Push fixes
           </Button>
         </div>
       </div>

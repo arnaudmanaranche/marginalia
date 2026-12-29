@@ -4,7 +4,7 @@ import type { Recap } from '../lib/recapApi';
 import { isQuiet, mrSentence, recapHeading } from '../lib/recapText';
 import { recapParts } from '../lib/recapWords';
 import { cn } from '../lib/utils';
-import { Badge } from './ui/Badge';
+import { TONE_TEXT } from './ui/badgeStyles';
 import { RecapComments } from './RecapComments';
 import { RecapFindings } from './RecapFindings';
 
@@ -16,11 +16,11 @@ export function RecapPanel({ recap }: { recap: Recap }) {
   const summary = (
     <>
       <span className="text-fg-muted">{recapHeading(recap.baseline)}</span>
-      {recapParts(recap.counts).map((p) => <Badge key={p.key} tone={p.tone}>{p.count} {p.label}</Badge>)}
+      {recapParts(recap.counts).map((p) => <span key={p.key} className={p.key === 'contested' ? cn('font-medium', TONE_TEXT.warning) : undefined}>{p.count} {p.label}</span>)}
     </>
   );
   return (
-    <section aria-label="Since the baseline" className="mb-4 shrink-0 rounded-xl border border-line bg-surface text-xs">
+    <section aria-label="What changed" className="mb-4 shrink-0 rounded-xl border border-line bg-surface text-xs">
       <div className="px-4 py-2.5">
         {quiet ? <div className="flex flex-wrap items-center gap-2">{summary}</div> : (
           <button aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-w-0 flex-wrap items-center gap-2 text-left">
@@ -31,7 +31,7 @@ export function RecapPanel({ recap }: { recap: Recap }) {
         <p className="mt-1 text-fg-muted">{mrSentence(recap.mr)}</p>
       </div>
       {open && !quiet && (
-        <div className="space-y-3 border-t border-line px-4 py-3">
+        <div className="space-y-3 px-4 pb-3">
           {recap.comments.length > 0 && (
             <div>
               <h3 className="mb-1 font-medium">Your comments</h3>

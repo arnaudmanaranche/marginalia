@@ -8,7 +8,7 @@ const counts = (over: Partial<RecapCounts> = {}): RecapCounts => ({ addressed: 0
 
 describe('the recap words', () => {
   it('says how my comments fared, then what is new, and nothing at zero', () => {
-    expect(recapLine(counts({ addressed: 3, contested: 1, untouched: 2, newFindings: 2 }))).toBe('3 addressed · 1 contested · 2 untouched · 2 new');
+    expect(recapLine(counts({ addressed: 3, contested: 1, untouched: 2, newFindings: 2 }))).toBe('3 addressed, 1 contested, 2 untouched, 2 new');
     expect(recapLine(counts({ untouched: 1 }))).toBe('1 untouched');
   });
 

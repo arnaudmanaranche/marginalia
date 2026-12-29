@@ -15,10 +15,10 @@ export function PushOne({ slug, threadId, fixes, locked, onFixes }: { slug: stri
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const fix = pendingFix(threadId, fixes);
-  if (!fix || !fixes) return <p className="text-xs text-fg-muted">Push the fixes first: this reply names the commit that fixed it.</p>;
+  if (!fix || !fixes) return <p className="text-xs text-fg-muted">Push the fixes before replying.</p>;
   const oldest = fixes.commits[fixes.commits.length - 1];
   const mergeFirst = oldest?.merge && oldest.sha !== fix.sha;
-  if (mergeFirst) return <p className="text-xs text-fg-muted">Its fix <code>{shortSha(fix.sha)}</code> was made on top of the merge that settles the conflicts: push that one first, under Fixes to push.</p>;
+  if (mergeFirst) return <p className="text-xs text-fg-muted">Push the conflict merge first, under Fixes to push.</p>;
 
   const push = async () => {
     setBusy(true);
@@ -39,13 +39,13 @@ export function PushOne({ slug, threadId, fixes, locked, onFixes }: { slug: stri
         <>
           <span>Push <code>{shortSha(fix.sha)}</code> alone to <code>{fixes.branch}</code>?{fixes.commits.length > 1 && ' The other fixes stay to push.'}</span>
           <Button size="sm" variant="primary" disabled={busy || locked} onClick={push}>
-            {busy ? <Spinner className="size-3.5" /> : <Upload className="size-3.5" />}Push
+            {busy ? <Spinner className="size-3.5" /> : <Upload className="size-3.5" />}Push fix
           </Button>
           <Button size="sm" disabled={busy} onClick={() => setConfirming(false)}>Cancel</Button>
         </>
       ) : (
         <>
-          <span>Its fix <code>{shortSha(fix.sha)}</code> is not on the MR yet: the reply names it once pushed.</span>
+          <span>Fix <code>{shortSha(fix.sha)}</code> is not on the MR yet.</span>
           <Button size="sm" disabled={locked} onClick={() => setConfirming(true)}><Upload className="size-3.5" />Push this fix</Button>
         </>
       )}

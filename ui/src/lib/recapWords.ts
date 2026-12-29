@@ -30,5 +30,5 @@ export function recapParts(counts: RecapCounts): RecapPart[] {
   return parts.filter((p) => p.count > 0);
 }
 
-// "3 addressed · 1 contested · 2 new", or '' when there is nothing to say.
-export const recapLine = (counts: RecapCounts) => recapParts(counts).map((p) => `${p.count} ${p.label}`).join(' · ');
+// "3 addressed, 1 contested, 2 new", or '' when there is nothing to say.
+export const recapLine = (counts: RecapCounts) => recapParts(counts).map((p) => `${p.count} ${p.label}`).join(', ');

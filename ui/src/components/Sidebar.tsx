@@ -7,7 +7,7 @@ import { useModalFocus } from '../lib/useModalFocus';
 import { cn } from '../lib/utils';
 import { Logo } from './Logo';
 
-export interface NavCounts { needsYou: number; inbox: number; running: number; waiting: number }
+export interface NavCounts { needsYou: number; inbox: number; running: number }
 // A project in the sidebar; `attention` when its context waits for a person (a draft, or none at all).
 export interface NavProject { key: string; attention: boolean }
 
@@ -21,13 +21,12 @@ interface Props {
 const EASE = 'duration-[var(--dur)] ease-[var(--ease-out)] motion-reduce:transition-none';
 const FADE = 'transition-opacity duration-[var(--dur-fast)] ease-[var(--ease-out)] motion-reduce:transition-none';
 
-// Where an entry stands: a count that waits on you is run-tinted, a count of work is quiet, and
-// running work is a breathing dot. Folded to icons, a count becomes a dot at the icon's corner.
-function Badge({ n, you = false, live = false, dot = false }: { n: number; you?: boolean; live?: boolean; dot?: boolean }) {
-  if (live) return <span className="relative inline-flex size-1.5" aria-hidden><span className="live-ping absolute inset-0 rounded-full bg-run" /><span className="relative size-1.5 rounded-full bg-run" /></span>;
+// Where an entry stands: a count that waits on you is run-tinted, and running work is a dot.
+// Folded to icons, a count becomes a dot at the icon's corner.
+function Badge({ n, live = false, dot = false }: { n: number; live?: boolean; dot?: boolean }) {
+  if (live || (dot && n > 0)) return <span className="size-1.5 rounded-full bg-run" aria-hidden />;
   if (n <= 0) return null;
-  if (dot) return <span className={cn('size-1.5 rounded-full', you ? 'bg-run' : 'bg-fg-subtle')} aria-hidden />;
-  return <span aria-hidden className={cn('min-w-5 rounded-full px-1.5 text-center font-mono text-[11px] leading-[18px] tabular-nums', you ? 'bg-run/15 text-run-ink' : 'bg-sunken text-fg-muted')}>{n > 99 ? '99+' : n}</span>;
+  return <span aria-hidden className="min-w-5 rounded-full bg-run/15 px-1.5 text-center text-[11px] leading-[18px] tabular-nums text-run-ink">{n > 99 ? '99+' : n}</span>;
 }
 
 // One entry. Its icon never moves when the rail folds (the same padding in both widths, the label
@@ -36,9 +35,9 @@ function Badge({ n, you = false, live = false, dot = false }: { n: number; you?:
 function Item({ icon, label, active, collapsed, badge, said, onClick }: { icon: React.ReactNode; label: string; active: boolean; collapsed: boolean; badge?: React.ReactNode; said?: string; onClick: () => void }) {
   return (
     <li>
-      <button type="button" onClick={onClick} aria-current={active ? 'page' : undefined} aria-label={said ? `${label}, ${said}` : label} data-tip={collapsed ? (said ? `${label} · ${said}` : label) : undefined}
+      <button type="button" onClick={onClick} aria-current={active ? 'page' : undefined} aria-label={said ? `${label}, ${said}` : label} data-tip={collapsed ? (said ? `${label}, ${said}` : label) : undefined}
         className={cn('touch-target group relative flex h-8 w-full items-center gap-2.5 overflow-hidden rounded-md px-3 text-left text-sm transition-colors duration-150',
-          active ? 'font-medium text-fg' : 'text-fg-muted hover:bg-sunken/60 hover:text-fg')}>
+          active ? 'text-fg' : 'text-fg-muted hover:bg-sunken/60 hover:text-fg')}>
         {active && <m.span layoutId="nav-current" aria-hidden className="absolute inset-0 rounded-md bg-sunken" transition={transition.base} />}
         <span className={cn('relative flex size-4 shrink-0 items-center justify-center transition-colors duration-150', active && 'text-run')}>{icon}</span>
         <span aria-hidden className={cn('relative min-w-0 flex-1 truncate whitespace-nowrap', FADE, collapsed && 'opacity-0')}>{label}</span>
@@ -75,13 +74,12 @@ export function Sidebar({ slug, counts, projects, onGo, collapsed, onCollapse, o
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-2 pb-3">
         <ul className="space-y-0.5">
           <Item icon={<Home className="size-4" />} label="Home" active={slug === null} collapsed={fold} onClick={() => go(null)}
-            badge={<Badge n={counts.needsYou} you dot={fold} />} said={counts.needsYou > 0 ? `${counts.needsYou} need you` : undefined} />
+            badge={<Badge n={counts.needsYou} dot={fold} />} said={counts.needsYou > 0 ? `${counts.needsYou} need you` : undefined} />
           <Item icon={<Inbox className="size-4" />} label="Inbox" active={slug === INBOX_ROUTE} collapsed={fold} onClick={() => go(INBOX_ROUTE)}
-            badge={<Badge n={counts.inbox} you dot={fold} />} said={counts.inbox > 0 ? `${counts.inbox} to decide` : undefined} />
+            badge={<Badge n={counts.inbox} dot={fold} />} said={counts.inbox > 0 ? `${counts.inbox} to decide` : undefined} />
           <Item icon={<Activity className="size-4" />} label="Activity" active={slug === ACTIVITY_ROUTE} collapsed={fold} onClick={() => go(ACTIVITY_ROUTE)}
             badge={<Badge n={0} live={counts.running > 0} />} said={counts.running > 0 ? `${counts.running} running` : undefined} />
-          <Item icon={<ListOrdered className="size-4" />} label="Queue" active={slug === QUEUE_ROUTE} collapsed={fold} onClick={() => go(QUEUE_ROUTE)}
-            badge={<Badge n={counts.waiting} dot={fold} />} said={counts.waiting > 0 ? `${counts.waiting} waiting` : undefined} />
+          <Item icon={<ListOrdered className="size-4" />} label="Queue" active={slug === QUEUE_ROUTE} collapsed={fold} onClick={() => go(QUEUE_ROUTE)} />
         </ul>
         {projects.length > 0 && (
           <>
@@ -103,7 +101,7 @@ export function Sidebar({ slug, counts, projects, onGo, collapsed, onCollapse, o
       <ul className="shrink-0 space-y-0.5 border-t border-line p-2">
         <Item icon={<Settings className="size-4" />} label="Settings" active={slug === SETTINGS_ROUTE} collapsed={fold} onClick={() => go(SETTINGS_ROUTE)} />
         {!drawer && (
-          <Item icon={<PanelLeftClose className={cn('size-4 transition-transform', EASE, collapsed && 'rotate-180')} />} label={collapsed ? 'Expand the menu' : 'Collapse'} active={false} collapsed={fold} onClick={() => onCollapse(!collapsed)} />
+          <Item icon={<PanelLeftClose className={cn('size-4 transition-transform', EASE, collapsed && 'rotate-180')} />} label={collapsed ? 'Expand the menu' : 'Collapse the menu'} active={false} collapsed={fold} onClick={() => onCollapse(!collapsed)} />
         )}
       </ul>
     </nav>

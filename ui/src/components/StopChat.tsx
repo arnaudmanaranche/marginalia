@@ -77,8 +77,8 @@ export function StopChat({ slug, stopId }: { slug: string; stopId: string }) {
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!e.nativeEvent.isComposing && e.keyCode !== 229) send(text); } }}
             rows={1}
             maxLength={2000}
-            placeholder={speech.listening ? 'Listening…' : 'Ask about this stop'}
-            aria-label="Ask about this stop"
+            placeholder={speech.listening ? 'Listening…' : 'Ask about this chapter'}
+            aria-label="Ask about this chapter"
             className="max-h-32 min-h-7 flex-1 resize-none self-center bg-transparent py-1 text-sm leading-5 outline-none [field-sizing:content] placeholder:text-fg-subtle"
           />
           {speech.supported && (
@@ -86,7 +86,7 @@ export function StopChat({ slug, stopId }: { slug: string; stopId: string }) {
               type="button"
               aria-label={speech.listening ? 'Stop dictation' : 'Dictate your question'}
               aria-pressed={speech.listening}
-              data-tip={speech.listening ? 'Stop dictation' : 'Dictate (the browser sends the audio to its speech service)'}
+              data-tip={speech.listening ? 'Stop dictation' : 'Dictate. Your browser sends the audio to its speech service.'}
               disabled={pending !== null}
               onClick={() => {
                 if (speech.listening) speech.stop();
@@ -95,7 +95,7 @@ export function StopChat({ slug, stopId }: { slug: string; stopId: string }) {
                   speech.start();
                 }
               }}
-              className={cn('grid size-7 shrink-0 place-items-center rounded-lg transition-colors disabled:opacity-40', speech.listening ? 'bg-red-600 text-white motion-safe:animate-pulse' : 'text-fg-muted hover:bg-zinc-200/70 dark:hover:bg-zinc-800')}
+              className={cn('grid size-7 shrink-0 place-items-center rounded-lg transition-colors disabled:opacity-40', speech.listening ? 'bg-red-600 text-white' : 'text-fg-muted hover:bg-zinc-200/70 dark:hover:bg-zinc-800')}
             >
               <Mic className="size-4" />
             </button>

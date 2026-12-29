@@ -11,7 +11,7 @@ const STYLES = {
 } as const;
 
 export function VerdictBadge({ verdict, compact = false }: { verdict: Verdict; compact?: boolean }) {
-  if (!verdict) return null;
+  if (!verdict || verdict === 'OTHER') return null;
   const { label, tone, Icon } = STYLES[verdict];
   // Compact is a bare icon: the colour carries the verdict, no pill behind it.
   if (compact) {

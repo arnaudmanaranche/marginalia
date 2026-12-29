@@ -6,7 +6,7 @@ import { isQuiet, lineOf, median, ranMs, type QueueTask, type QueueView } from '
 // A task's place on the clock ahead: `known` is false when nothing finished gave a usual time, or
 // when a task before it in the line already ran past its own.
 export interface Slot { start: number; end: number; known: boolean }
-export interface Forecast { slots: Map<string, Slot>; until: number }
+export interface Forecast { slots: Map<string, Slot> }
 
 // A guess for what nothing has measured, so the line still has a shape; marked unknown.
 const FALLBACK = 60_000;
@@ -56,5 +56,5 @@ export function forecastOf(view: QueueView, now: number): Forecast {
     workers[w] = { at: end, known };
     project.set(key(t.project), { at: end, known });
   }
-  return { slots, until: Math.max(now, ...[...slots.values()].map((s) => s.end)) };
+  return { slots };
 }

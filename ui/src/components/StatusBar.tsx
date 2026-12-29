@@ -8,9 +8,9 @@ import { Logo } from './Logo';
 // `shownSince`: when the data on screen was read; once the API is lost, it says how old that is.
 function BotLine({ status, connection, shownSince }: { status: BotStatus | null; connection: 'connecting' | 'unreachable' | 'ok'; shownSince: number | null }) {
   if (connection === 'unreachable') {
-    return <LivePill tone="warn" label="Cannot reach the studio" detail={shownSince ? <><span className="hidden sm:inline">showing what it said {timeAgo(new Date(shownSince).toISOString())}, </span>retrying</> : 'retrying'} title="What is on screen may be out of date until the studio answers again." live />;
+    return <LivePill tone="warn" label="Cannot reach the studio" title={`${shownSince ? `This data is from ${timeAgo(new Date(shownSince).toISOString())}. ` : ''}Retrying.`} />;
   }
-  if (connection === 'connecting') return <LivePill tone="idle" label="Connecting" live />;
+  if (connection === 'connecting') return <LivePill tone="idle" label="Connecting" />;
   if (!status || status.phase === 'stopped') return <LivePill tone="idle" label="Bot stopped" />;
   if (status.phase === 'reviewing' && status.current) {
     // The bot's latest step, as it happens: a passing line, gone with the run.
@@ -20,20 +20,20 @@ function BotLine({ status, connection, shownSince }: { status: BotStatus | null;
     const others = (status.running?.length ?? 1) - 1;
     return (
       <span className="flex min-w-0 items-center gap-2">
-        <LivePill tone="run" label={`Reviewing ${what}`} detail={others > 0 ? `+${others}` : undefined} title={status.running?.map((r) => `${r.project ?? ''} !${r.iid} ${r.title}`).join('\n')} live className="shrink-0" />
+        <LivePill tone="run" label={`Reviewing ${what}`} detail={others > 0 ? `+${others}` : undefined} title={status.running?.map((r) => `${r.project ?? ''} !${r.iid} ${r.title}`).join('\n')} className="shrink-0" />
         {step && <span key={step} aria-live="polite" title={step} className="hidden min-w-0 max-w-[40ch] truncate text-xs text-fg-muted motion-safe:animate-[fade-in_200ms_ease-out] md:inline">{step}</span>}
       </span>
     );
   }
-  if (status.phase === 'polling') return <LivePill tone="run" label="Polling" live />;
-  if (status.phase === 'error') return <LivePill tone="fail" label="Last poll failed" />;
-  // A poll past the budget reviews nothing: say that first, not when the next poll comes.
+  if (status.phase === 'polling') return <LivePill tone="run" label="Checking" />;
+  if (status.phase === 'error') return <LivePill tone="fail" label="Last check failed" />;
+  // A check past the budget reviews nothing: say that first, not when the next check comes.
   if (status.budget?.over) {
-    return <LivePill tone="warn" label="Budget reached" detail={<span className="hidden sm:inline">automatic reviews wait until midnight</span>} title="A mention, or Run again (↻) on a review, still runs." />;
+    return <LivePill tone="warn" label="Budget reached" title="Automatic reviews resume at midnight. A mention, or Run again on a review, still runs." />;
   }
   return (
-    <span title={status.lastPoll ? `Last poll ${timeAgo(status.lastPoll.at)}` : undefined}>
-      <LivePill tone="ok" label="Idle" detail={status.nextPollAt ? <span className="hidden sm:inline">next poll {inTime(status.nextPollAt)}</span> : undefined} />
+    <span title={[status.lastPoll && `Last check ${timeAgo(status.lastPoll.at)}`, status.nextPollAt && `next check ${inTime(status.nextPollAt)}`].filter(Boolean).join(', ') || undefined}>
+      <LivePill tone="ok" label="Idle" />
     </span>
   );
 }
@@ -48,7 +48,7 @@ export function StatusBar({ status, connection, shownSince = null, streaming = t
         <button type="button" onClick={onHome} aria-label="Marginalia, Home" className="touch-target md:hidden"><Logo /></button>
         <div className="min-w-0 text-sm"><BotLine status={status} connection={connection} shownSince={shownSince} />
           {/* The API answers but the live stream is down: changes show within 30s instead of at once. */}
-          {connection === 'ok' && !streaming && <span title="The live connection dropped and is reconnecting. Until then the page checks every 30 seconds." className="ml-2 hidden text-xs text-fg-muted sm:inline">· live updates paused, checking every 30s</span>}</div>
+          {connection === 'ok' && !streaming && <span title="Reconnecting. Until then this page refreshes every 30 seconds." className="ml-2 hidden text-xs text-fg-muted sm:inline">Live updates paused</span>}</div>
 
         <button
           onClick={onOpenPalette}

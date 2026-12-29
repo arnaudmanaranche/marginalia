@@ -28,7 +28,6 @@ import { liveRunOf } from './lib/liveRun';
 import { useTheme } from './lib/theme';
 import { hrefOf } from './lib/hashRoute';
 import { useContexts, waitsForApproval } from './lib/contextApi';
-import { useQueue } from './lib/useQueue';
 import { runningNow } from './lib/feed';
 import { useHashRoute } from './lib/useHashRoute';
 import { useSeen } from './lib/useSeen';
@@ -52,7 +51,7 @@ export function App() {
   const [collapsed, setCollapsed] = usePersistentState(`${KEY_PREFIX}nav-collapsed`, false);
 
   useEffect(() => {
-    if (error) toast.error('Studio API unreachable', { id: 'api-error', description: error, duration: Infinity });
+    if (error) toast.error('Cannot reach the studio', { id: 'api-error', description: error, duration: Infinity });
     else toast.dismiss('api-error');
   }, [error]);
 
@@ -71,7 +70,6 @@ export function App() {
   const fresh = useArrivals(entries);
   useSoundCues(data?.items, data?.status ?? null);
   const isNew = (i: ReviewItem) => fresh.arrived(i.slug);
-  const isChanged = (i: ReviewItem) => fresh.changed(i.slug);
   const known = useMemo(() => (data ? new Set(data.items.map((i) => i.slug)) : null), [data]);
   const { tabs: openSlugs, close: closeTab } = useOpenTabs(slug, known);
   const tabItems = openSlugs.map((s) => items.find((i) => i.slug === s)).filter((i): i is ReviewItem => Boolean(i));
@@ -108,13 +106,11 @@ export function App() {
 
   useCloseTabShortcut(slug, palette, close);
 
-  // The sidebar's counts and projects (ADR 0012): what waits on you, the proposals, the work under way.
-  const queue = useQueue().queue;
+  // The sidebar's counts and projects (ADR 0012): what waits on you, the comments to decide, work under way.
   const contexts = useContexts().contexts;
   const counts = {
     needsYou: waitingAll, inbox: approvalCount,
     running: needsYou.jobs ? runningNow(needsYou.jobs).length : 0,
-    waiting: queue?.tasks.filter((t) => t.status === 'queued').length ?? 0,
   };
   const navProjects: NavProject[] = (projects ?? []).map((p) => {
     const c = contexts.find((x) => x.project === p.key);
@@ -156,7 +152,7 @@ export function App() {
         route={{ slug, finding, path: focusPath, version }} data={data} items={items} posted={posted} reload={reload} isPosted={isPosted} onOpen={go}
         home={(
           <HomeFeed
-            loaded={Boolean(data)} items={shown} titles={titles} isUnread={isUnread} isReviewing={isReviewing} isHeld={isHeld} isNew={isNew} isChanged={isChanged} showProject={several} onOpen={go} nextPollAt={data?.status?.nextPollAt ?? null} projects={(projects ?? []).map((p) => p.key)}
+            loaded={Boolean(data)} items={shown} titles={titles} isUnread={isUnread} isReviewing={isReviewing} isHeld={isHeld} isNew={isNew} showProject={several} onOpen={go} projects={(projects ?? []).map((p) => p.key)}
             filter={several ? <ProjectFilter options={filterOptions(projects)} value={filter} onChange={setProjectFilter} /> : undefined}
           />
         )}
