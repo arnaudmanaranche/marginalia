@@ -23,8 +23,9 @@ export interface QueueView {
   budget: Budget | null;
 }
 
-// The bot's label in the studio's words: the studio says "check" where the bot says "poll".
-export const labelOf = (task: QueueTask) => task.label.replace(/^Poll\b/, 'Check');
+// The bot's label in the studio's words: the studio says "check" where the bot says "poll", and
+// names the project the bot leaves in its own field.
+export const labelOf = (task: QueueTask) => task.label.replace(/^Poll\b/, 'Check').replace(/^Learn the project$/, (all) => (task.project ? `Learn ${task.project}` : all));
 
 const ms = (iso: string) => Date.parse(iso);
 

@@ -72,3 +72,10 @@ describe('what comes next', () => {
     expect(f.slots.get('qb')?.start).toBe(T0);
   });
 });
+
+it('a label names its project and says check', () => {
+  const named = (label: string, project: string | null) => labelOf({ label, project } as Parameters<typeof labelOf>[0]);
+  expect(named('Learn the project', 'api')).toBe('Learn api');
+  expect(named('Learn the project', null)).toBe('Learn the project');
+  expect(named('Poll webapp', 'webapp')).toBe('Check webapp');
+});
